@@ -1,0 +1,1694 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו עץ סוכנים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one working screen. Header strip with defaults + actions; map (start side) and spec-card panel (end side); stacks on phones. */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --surface-2:#e9eef2; --ink:#16212b; --muted:#566573; --line:#d3dce3;
+  --pipe:#0e7469; --fb:#b25a06; --par:#6a3fc9; --sel:#2445c4; --warn:#a1340f; --warn-bg:#fdeee6;
+  --pipe-soft:#e2f2ef; --fb-soft:#fbefe1; --par-soft:#efe9fb; --sel-soft:#e6ebfb;
+  --f-display:"Rubik","Heebo",system-ui,sans-serif;
+  --f-body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1419; --surface:#161f26; --surface-2:#1d2830; --ink:#e4ebf0; --muted:#94a3af; --line:#2b3843;
+  --pipe:#3fcfbd; --fb:#f0a43a; --par:#a990f5; --sel:#86a2ff; --warn:#ff9a73; --warn-bg:#3a2119;
+  --pipe-soft:#13302d; --fb-soft:#352713; --par-soft:#262040; --sel-soft:#1c2747; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0e1419; --surface:#161f26; --surface-2:#1d2830; --ink:#e4ebf0; --muted:#94a3af; --line:#2b3843;
+  --pipe:#3fcfbd; --fb:#f0a43a; --par:#a990f5; --sel:#86a2ff; --warn:#ff9a73; --warn-bg:#3a2119;
+  --pipe-soft:#13302d; --fb-soft:#352713; --par-soft:#262040; --sel-soft:#1c2747; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.app{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.mono{font-family:var(--f-mono)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+.brand h1{font-family:var(--f-display);font-weight:600;font-size:1.6rem;margin:0;line-height:1.2;text-wrap:balance}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.brand a{color:var(--sel)}
+.defaults{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.defaults .lbl{font-size:.78rem;color:var(--muted);letter-spacing:.02em}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 4px 3px 10px;font-size:.88rem}
+.chip.par{border-color:color-mix(in srgb,var(--par) 45%,var(--line));background:var(--par-soft)}
+.chip.fb{border-color:color-mix(in srgb,var(--fb) 45%,var(--line));background:var(--fb-soft)}
+.chip b{font-family:var(--f-mono);font-weight:600;min-width:1ch;text-align:center}
+.chip .step{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface);line-height:1;display:grid;place-items:center;font-size:.95rem}
+.chip small{color:var(--muted);font-size:.75rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-size:.9rem;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--sel);border-color:var(--sel);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0e1419}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0e1419}}
+.btn.danger{color:var(--warn)}
+.btn.confirm{background:var(--warn);border-color:var(--warn);color:#fff}
+.btn.sm{padding:4px 9px;font-size:.82rem}
+
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.mapcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;display:flex;flex-direction:column}
+.maphead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.maphead h2{font-family:var(--f-display);font-weight:500;font-size:1rem;margin:0}
+.maphead .hint{color:var(--muted);font-size:.82rem}
+.narrow{display:none}
+@media (max-width:760px){.narrow{display:inline}}
+.mapwrap{overflow-x:auto;padding:6px}
+#map{display:block;width:100%;min-width:640px;height:auto;margin-inline:auto}
+#np-desc{min-height:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 14px;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend svg{flex:none}
+
+/* svg */
+.node{cursor:pointer}
+.node .body{fill:var(--surface);stroke:var(--line);stroke-width:1.4}
+.node.orch .body{fill:var(--sel-soft);stroke:var(--sel);stroke-width:1.6}
+.node.term .body{fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:4 4}
+.node.tracked .body{stroke:var(--par)}
+.node:hover .body{stroke:var(--ink)}
+.node .t1{font-family:var(--f-mono);font-size:12.5px;font-weight:600;fill:var(--ink)}
+.node .t2{font-family:var(--f-body);font-size:11.5px;fill:var(--muted)}
+.node .trk{fill:var(--par)}
+.node .trk-t{font-family:var(--f-mono);font-size:10.5px;font-weight:600;fill:#fff}
+.node.sel .body{stroke:var(--sel);stroke-width:3.2}
+.node:focus{outline:none}
+.node:focus-visible .body{stroke:var(--sel);stroke-width:3.2;stroke-dasharray:none}
+.has-sel .node.dim{opacity:.32}
+.edge path{fill:none;stroke-width:1.8}
+.edge.pipeline path{stroke:var(--pipe)}
+.edge.feedback path{stroke:var(--fb);stroke-dasharray:7 5}
+.edge .lab rect{fill:var(--surface);stroke-width:1}
+.edge.pipeline .lab rect{stroke:var(--pipe)}
+.edge.feedback .lab rect{stroke:var(--fb);fill:var(--fb-soft)}
+.edge .lab text{font-family:var(--f-mono);font-size:10.5px;font-weight:600}
+.edge.pipeline .lab text{fill:var(--pipe)}
+.edge.feedback .lab text{fill:var(--fb)}
+.has-sel .edge.dim{opacity:.13}
+.edge.hi path{stroke-width:3.2}
+.edge.hi.feedback path{animation:dash 1.1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.edge.hi.feedback path{animation:none}}
+.band rect{fill:var(--par-soft);stroke:var(--par);stroke-dasharray:3 4;stroke-width:1.2}
+.band text{font-family:var(--f-body);font-size:12px;font-weight:700;fill:var(--par)}
+.rowlab{font-family:var(--f-body);font-size:12px;fill:var(--muted)}
+
+/* panel */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0;position:sticky;top:max(12px,env(safe-area-inset-top,0px))}
+@media (max-width:980px){.panel{position:static}}
+.phead{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.phead .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kind{font-size:.75rem;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.phead h2{margin:0;font-family:var(--f-mono);font-size:1.12rem;font-weight:600;overflow-wrap:anywhere;direction:ltr;text-align:right}
+.pbody{padding:14px 16px 18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 140px);overflow:auto}
+@media (max-width:980px){.pbody{max-height:none}}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>label,.field>.flabel{font-size:.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.field>label small,.field>.flabel small{font-weight:400;color:var(--muted)}
+.field input[type=text],.field input[type=number],.field textarea,.field select,.conn select,.conn input,.addconn select{
+  border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+.field textarea{resize:vertical;line-height:1.55}
+#f-role{min-height:110px;font-size:1rem;background:var(--surface);border-color:color-mix(in srgb,var(--sel) 40%,var(--line))}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--sel);outline:none;box-shadow:0 0 0 3px var(--sel-soft)}
+.linkbtn{border:0;background:none;color:var(--sel);font-size:.78rem;padding:0;text-decoration:underline}
+.comm{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.ck{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:.88rem;cursor:pointer}
+.ck input{accent-color:var(--sel)}
+.ck.pipe:has(input:checked){background:var(--pipe-soft);border-color:var(--pipe)}
+.ck.fb:has(input:checked){background:var(--fb-soft);border-color:var(--fb)}
+.ck.par:has(input:checked){background:var(--par-soft);border-color:var(--par)}
+.subrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.86rem}
+.subrow select,.subrow input{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 7px;width:auto}
+.subrow input[type=number]{width:64px}
+.derived{font-size:.8rem;color:var(--muted)}
+.mismatch{font-size:.8rem;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:6px 9px;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+details.aux{border-top:1px solid var(--line);padding-top:10px}
+details.aux summary{cursor:pointer;font-size:.86rem;font-weight:700}
+details.aux .field{margin-top:10px}
+.sect{font-family:var(--f-display);font-weight:500;font-size:.95rem;margin:4px 0 0;display:flex;justify-content:space-between;align-items:baseline}
+.sect small{font-family:var(--f-body);color:var(--muted);font-weight:400;font-size:.78rem}
+.conns{display:flex;flex-direction:column;gap:8px}
+.conn{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:.86rem}
+.conn.feedback{border-color:color-mix(in srgb,var(--fb) 45%,var(--line))}
+.conn.pipeline{border-color:color-mix(in srgb,var(--pipe) 40%,var(--line))}
+.pid{font-family:var(--f-mono);font-weight:600;font-size:.8rem;border-radius:5px;padding:1px 6px}
+.conn.pipeline .pid{background:var(--pipe-soft);color:var(--pipe)}
+.conn.feedback .pid{background:var(--fb-soft);color:var(--fb)}
+.dir{color:var(--muted);white-space:nowrap}
+.conn .wide{grid-column:1 / -1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.conn .wide input.fmt{flex:1 1 180px;font-family:var(--f-mono);font-size:.8rem}
+.conn .wide .it{display:inline-flex;align-items:center;gap:5px;color:var(--fb);font-size:.8rem}
+.conn .wide .it input{width:58px}
+.conn select{padding:4px 6px}
+.xbtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;width:28px;height:28px;color:var(--warn);display:grid;place-items:center}
+.addconn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.addconn select{padding:6px}
+.empty{color:var(--muted);font-size:.86rem}
+.terminfo{color:var(--muted);font-size:.9rem}
+
+/* log */
+.logcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.logcard summary{cursor:pointer;font-family:var(--f-display);font-weight:500}
+.logcard ol{margin:8px 0 0;padding-inline-start:20px;font-size:.86rem;color:var(--muted)}
+.logcard li span{font-family:var(--f-mono);font-size:.78rem;margin-inline-end:8px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;z-index:30;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:12px;width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+.modal header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.modal header h3{margin:0;font-family:var(--f-display);font-weight:500}
+.modal .mb{padding:14px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.tabs{display:flex;gap:6px}
+.tab{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:5px 12px;font-size:.88rem}
+.tab[aria-selected="true"]{background:var(--sel);border-color:var(--sel);color:#fff}
+.modal textarea{width:100%;min-height:320px;font-family:var(--f-mono);font-size:.8rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px;direction:ltr;text-align:left;resize:vertical}
+.modal .foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.note{font-size:.82rem;color:var(--muted)}
+.err{font-size:.86rem;color:var(--warn)}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:.88rem;z-index:40;max-width:calc(100% - 32px)}
+</style>
+
+<style>
+/* v2: plain-language layer */
+.intro{margin:6px 0 0;font-size:1rem;color:var(--ink);max-width:70ch}
+.brand p.src{font-size:.82rem}
+.defline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.92rem}
+.defline .pill{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px}
+.defline .pill b{font-weight:700}
+.defline .sep{color:var(--muted)}
+.saved{font-size:.82rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.saved.bad{color:var(--warn)}
+.saved .dot{width:8px;height:8px;border-radius:50%;background:var(--pipe)}
+.saved.bad .dot{background:var(--warn)}
+.steppers{display:flex;flex-wrap:wrap;gap:8px}
+.node .t1.he{font-family:var(--f-display);font-size:14px;font-weight:600}
+.node .t2.mono{font-family:var(--f-mono);font-size:10.5px}
+.edge .lab text{font-family:var(--f-body);font-size:11px;font-weight:700}
+.lead{font-size:.86rem;color:var(--muted);margin:0}
+.big-label{font-size:.95rem!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pchip{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:2px 4px 2px 10px;font-size:.86rem;border:1px solid var(--line);background:var(--bg)}
+.pchip.pipe{background:var(--pipe-soft);border-color:color-mix(in srgb,var(--pipe) 45%,var(--line))}
+.pchip.fb{background:var(--fb-soft);border-color:color-mix(in srgb,var(--fb) 45%,var(--line))}
+.pchip .go{border:0;background:none;padding:0 2px;font-size:.86rem;color:var(--ink);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.pchip .x{border:0;background:none;width:22px;height:22px;border-radius:50%;color:var(--muted);font-size:1rem;line-height:1}
+.pchip .x:hover{color:var(--warn);background:var(--surface)}
+.field select.adder,.adder{width:auto;border:1px dashed var(--muted);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:.84rem;color:var(--sel);max-width:100%}
+.modes{display:flex;flex-wrap:wrap;gap:8px}
+.mode{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:.9rem;text-align:right;display:flex;flex-direction:column;gap:1px;min-width:0}
+.mode small{color:var(--muted);font-size:.75rem}
+.mode[aria-pressed="true"].pipe{background:var(--pipe-soft);border-color:var(--pipe)}
+.mode[aria-pressed="true"].fb{background:var(--fb-soft);border-color:var(--fb)}
+.mode[aria-pressed="true"].par{background:var(--par-soft);border-color:var(--par)}
+.mode[aria-pressed="true"]::before{content:"✓ ";font-weight:700}
+.modebox{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.modebox.fb{border-color:color-mix(in srgb,var(--fb) 45%,var(--line));background:color-mix(in srgb,var(--fb-soft) 50%,transparent)}
+.modebox.par{border-color:color-mix(in srgb,var(--par) 45%,var(--line));background:color-mix(in srgb,var(--par-soft) 50%,transparent)}
+.inline{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.inline select,.inline input{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 7px}
+.inline input[type=number]{width:60px}
+.detail-tx{font-size:.88rem!important;min-height:0;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:7px 9px}
+details.minor summary{cursor:pointer;font-size:.8rem;color:var(--muted)}
+.savegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.savebtn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px 14px;text-align:right;display:flex;flex-direction:column;gap:3px}
+.savebtn strong{font-size:1rem}
+.savebtn span{font-size:.8rem;color:var(--muted)}
+.savebtn.primary{background:var(--sel);border-color:var(--sel)}
+.savebtn.primary strong,.savebtn.primary span{color:#fff}
+:root[data-theme="dark"] .savebtn.primary strong,:root[data-theme="dark"] .savebtn.primary span{color:#0e1419}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .savebtn.primary strong,:root:not([data-theme="light"]) .savebtn.primary span{color:#0e1419}}
+details.adv{border-top:1px solid var(--line);padding-top:10px}
+details.adv summary{cursor:pointer;font-weight:700}
+details.adv .mb2{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.loadbox{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.modal textarea.small{min-height:160px}
+.phead h2.he-title{direction:rtl;font-family:var(--f-display)}
+.home{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.hhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+.eyebrow{font-size:.8rem;color:var(--muted);letter-spacing:.03em}
+.hhead h1{font-family:var(--f-display);font-weight:600;font-size:2rem;margin:2px 0 0;line-height:1.15}
+.btn.big{font-size:1.05rem;padding:11px 20px;border-radius:10px;font-weight:700}
+.btn.big span{font-size:1.3rem;line-height:1}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-width:0}
+.pcard:hover{border-color:var(--sel)}
+.popen{border:0;background:none;text-align:right;padding:16px 16px 10px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;border-radius:12px 12px 0 0}
+.popen h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:1.15rem;overflow-wrap:anywhere}
+.popen p{margin:0;color:var(--muted);font-size:.9rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.popen .go-hint{color:var(--sel);font-size:.85rem;margin-top:auto}
+.pfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px 12px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.pfoot .meta{font-variant-numeric:tabular-nums}
+.pempty{border:2px dashed var(--line);border-radius:12px;padding:34px 20px;text-align:center;color:var(--muted);grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:12px}
+.pempty strong{color:var(--ink);font-size:1.1rem}
+.back{border:0;background:none;color:var(--sel);font-size:.92rem;padding:0;margin-bottom:4px;font-weight:700}
+.pdesc{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.narrowm{width:min(560px,100%)}
+.basebox{border:0;padding:0;margin:0;gap:8px}
+.basebox legend{margin-bottom:6px}
+.radio{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.radio:has(input:checked){border-color:var(--sel);background:var(--sel-soft)}
+.radio span{display:flex;flex-direction:column}
+.radio small{color:var(--muted);font-size:.8rem}
+.radio input{margin-top:4px;accent-color:var(--sel)}
+.info{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--sel);background:var(--surface);color:var(--sel);font:700 12px/1 Georgia,"Times New Roman",serif;font-style:italic;padding:0;margin-inline-start:4px;vertical-align:middle;cursor:help;flex:none}
+.info:hover,.info[aria-expanded="true"]{background:var(--sel);color:var(--surface)}
+.flabel>span,.field>label>span{display:inline-flex;align-items:center;gap:2px}
+.tip{position:fixed;z-index:50;max-width:min(300px,calc(100vw - 32px));background:var(--ink);color:var(--bg);font-size:.86rem;line-height:1.5;padding:9px 12px;border-radius:8px;box-shadow:0 6px 24px color-mix(in srgb,#000 25%,transparent);pointer-events:none}
+.btn.help{background:var(--fb-soft);border-color:color-mix(in srgb,var(--fb) 45%,var(--line));font-weight:700}
+.steps{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:14px}
+.steps li{padding-inline-start:4px}
+.steps li::marker{font-family:var(--f-display);font-weight:600;color:var(--sel)}
+.steps strong{display:block;font-size:1rem}
+.steps span{color:var(--muted);font-size:.9rem}
+.i-demo{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--sel);color:var(--sel);font:700 11px/1 Georgia,serif;font-style:italic}
+.tplbar{display:flex;align-items:center;gap:4px}
+.tplbtn{background:var(--sel-soft);border-color:color-mix(in srgb,var(--sel) 40%,var(--line));color:var(--sel);font-weight:700}
+.tpllist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.tplopt{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 11px;text-align:right;display:flex;flex-direction:column;gap:2px}
+.tplopt:hover{border-color:var(--sel);background:var(--sel-soft)}
+.tplopt strong{font-size:.92rem}
+.tplopt small{color:var(--muted);font-size:.78rem;line-height:1.4}
+.tplopt small.goal{color:var(--ink);font-size:.82rem;margin-bottom:3px}
+.tplopt b{font-weight:700}
+.tplopt b.yes{color:var(--pipe)}
+.tplopt b.no{color:var(--fb)}
+.tplhint{margin:0;font-size:.8rem;color:var(--muted)}
+.tplconfirm{border:1px solid color-mix(in srgb,var(--fb) 50%,var(--line));background:var(--fb-soft);border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:8px;font-size:.88rem}
+.tplconfirm .row2{display:flex;gap:8px;flex-wrap:wrap}
+.tplnote{border-radius:8px;border-bottom:0}
+.csec{margin:6px 0 -6px;font-family:var(--f-display);font-weight:500;font-size:.82rem;color:var(--muted);letter-spacing:.03em;border-top:1px solid var(--line);padding-top:10px}
+.csec:first-child{border-top:0;padding-top:0}
+.q{margin:2px 0 0;font-size:.8rem;line-height:1.45}
+.q.ok{color:var(--pipe)}
+.q.improve{color:var(--fb);background:var(--fb-soft);border-radius:6px;padding:5px 8px}
+.q.improve b{font-weight:700}
+.cardsum{margin:0;font-size:.82rem;color:var(--muted)}
+.qmeter{align-self:flex-start;font-size:.78rem;border-radius:999px;padding:2px 10px;border:1px solid var(--line)}
+.qmeter.ok{color:var(--pipe);background:var(--pipe-soft);border-color:color-mix(in srgb,var(--pipe) 40%,var(--line))}
+.qmeter.improve{color:var(--fb);background:var(--fb-soft);border-color:color-mix(in srgb,var(--fb) 40%,var(--line))}
+.clearedbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;padding:8px 16px;background:var(--sel-soft);font-size:.86rem;border-bottom:1px solid var(--line)}
+.health{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.84rem;background:var(--surface)}
+.health.ok{color:var(--pipe);border-color:color-mix(in srgb,var(--pipe) 40%,var(--line));background:var(--pipe-soft);cursor:default}
+.health.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:var(--warn-bg);font-weight:700}
+.maphead{gap:8px 12px}
+.health-list{border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--warn-bg) 45%,var(--surface))}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font-size:.88rem}
+.hfix{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hfix select{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 6px;font-size:.84rem;max-width:100%}
+.wdot circle{fill:var(--warn)}
+.pchip.broken{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.pchip.broken .go{color:var(--warn)}
+.wdot text{fill:#fff;font:700 12px var(--f-body)}
+.taskbox textarea{border-color:color-mix(in srgb,var(--sel) 40%,var(--line))}
+.resultbox{border:1px solid color-mix(in srgb,var(--pipe) 40%,var(--line));background:color-mix(in srgb,var(--pipe-soft) 45%,transparent);border-radius:10px;padding:10px 12px}
+.resultbox textarea{background:var(--surface)!important}
+.nodata{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-weight:700;margin-top:4px}
+.nodata>span{display:inline-flex;align-items:center;gap:2px}
+.nodata input{font-weight:400;border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:6px 9px;width:100%}
+.okbox{border:1px solid color-mix(in srgb,var(--pipe) 45%,var(--line));background:var(--pipe-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.okbox .row2{display:flex;gap:8px;flex-wrap:wrap}
+#np-copy{border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:7px 9px}
+</style>
+
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="home" id="home" dir="rtl" lang="he" hidden>
+  <header class="hhead">
+    <div>
+      <span class="eyebrow">סטודיו עץ סוכנים</span>
+      <h1>הפרויקטים שלי</h1>
+      <p class="intro">כל פרויקט מחזיק עץ סוכנים משלו. פתחו פרויקט קיים או צרו חדש.</p>
+    </div>
+    <div class="actions"><button class="btn help" data-help>איך זה עובד? 💡</button><button class="btn primary big" id="b-newproj"><span aria-hidden="true">+</span> פרויקט חדש</button></div>
+  </header>
+  <p class="note" id="home-sync"></p>
+  <div class="pgrid" id="pgrid"></div>
+</div>
+
+<div class="app" id="studio" dir="rtl" lang="he" hidden>
+  <header class="top">
+    <div class="brand">
+      <button class="back" id="b-home">← כל הפרויקטים</button>
+      <h1 id="pj-name">פרויקט</h1>
+      <p class="pdesc"><span id="pj-desc"></span> <button class="linkbtn" id="b-pj-edit">עריכת פרטי הפרויקט</button></p>
+      <p class="intro">לחץ על בועה כדי לראות או לערוך מה הסוכן עושה. כל שינוי מתעדכן מיד במפה. אל תשכח ללחוץ על שמירה/גיבוי כדי לא לאבד שינויים.</p>
+    </div>
+    <div class="actions">
+      <button class="btn help" data-help>איך זה עובד? 💡</button>
+      <button class="btn" id="b-brief">העתק תדריך מלא לפרויקט</button>
+      <button class="btn primary" id="b-save">שמירה וגיבוי</button>
+      <button class="btn" id="b-add">+ הוספת בועה</button>
+    </div>
+  </header>
+
+  <div class="defline" aria-label="ברירות מחדל">
+    <span class="pill">ברירת מחדל: <b>עד <span id="d-it">2</span> סבבי תיקון</b> <span class="sep">|</span> <b><span id="d-par">2</span> מסלולים במקביל</b></span>
+    <button class="linkbtn" id="b-defs" aria-expanded="false">שינוי</button>
+    <span class="steppers" id="steppers" hidden>
+      <span class="chip fb"><button class="step" data-set="maxIterations" data-d="-1" aria-label="פחות סבבים">−</button>סבבי תיקון <b id="s-it">2</b><button class="step" data-set="maxIterations" data-d="1" aria-label="יותר סבבים">+</button></span>
+      <span class="chip par"><button class="step" data-set="parallelTracks" data-d="-1" aria-label="פחות מסלולים">−</button>מסלולים במקביל <b id="s-par">2</b><button class="step" data-set="parallelTracks" data-d="1" aria-label="יותר מסלולים">+</button></span>
+    </span>
+    <span class="saved" id="saved"><span class="dot"></span><span id="saved-t">נשמר אוטומטית</span></span>
+  </div>
+
+  <div class="main">
+    <section class="mapcard" aria-label="מפת הסוכנים">
+      <div class="maphead">
+        <h2>המפה</h2>
+        <button type="button" class="health" id="health" aria-expanded="false" aria-controls="health-list"></button>
+        <span class="hint">לחצו על בועה כדי לפתוח את הכרטיס שלה<span class="narrow"> · גללו את המפה הצידה כדי לראות את מנהל העבודה</span></span>
+      </div>
+      <div class="health-list" id="health-list" hidden></div>
+      <div class="mapwrap"><svg id="map" role="group" aria-label="מפת הסוכנים"></svg></div>
+      <div class="legend">
+        <span><svg width="44" height="12" aria-hidden="true"><line x1="40" y1="6" x2="6" y2="6" stroke="var(--pipe)" stroke-width="2"/><path d="M8,1 L1,6 L8,11z" fill="var(--pipe)"/></svg>מעביר הלאה (חד-כיווני)</span>
+        <span><svg width="44" height="12" aria-hidden="true"><line x1="8" y1="6" x2="36" y2="6" stroke="var(--fb)" stroke-width="2" stroke-dasharray="6 4"/><path d="M8,1 L1,6 L8,11z M36,1 L43,6 L36,11z" fill="var(--fb)"/></svg>חוזר לבדיקה ותיקון (עד <span class="lg-it">2</span> סבבים)</span>
+        <span><svg width="26" height="14" aria-hidden="true"><rect x="1" y="1" width="24" height="12" rx="3" fill="var(--par-soft)" stroke="var(--par)" stroke-dasharray="3 3"/></svg>עובדים במקביל</span>
+        <span><svg width="26" height="14" aria-hidden="true"><rect x="1.5" y="1.5" width="23" height="11" rx="3" fill="var(--surface)" stroke="var(--sel)" stroke-width="2.5"/></svg>הבועה שבחרת</span>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="כרטיס הסוכן"></aside>
+  </div>
+
+  <details class="logcard" id="logcard">
+    <summary>היסטוריית שינויים</summary>
+    <ol id="log"></ol>
+  </details>
+</div>
+
+<div class="overlay" id="m-save" dir="rtl" lang="he" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ms-t">
+    <header><h3 id="ms-t">שמירה וגיבוי</h3><button class="btn sm" data-close>סגירה</button></header>
+    <div class="mb">
+      <p class="lead" id="save-lead">השינויים נשמרים אוטומטית בפרויקט הזה. כדי לשמור עותק נוסף או להעביר אותו הלאה, הורידו או העתיקו גיבוי.</p>
+      <div class="savegrid">
+        <button class="savebtn primary" id="s-summary"><strong>העתק תדריך מלא לפרויקט</strong><span>שם, מטרה, ברירות מחדל וכל הכרטיסים לפי סדר העבודה, להדבקה בשיחה או במסמך</span></button>
+        <button class="savebtn" id="s-download" hidden><strong>הורד גיבוי</strong><span>קובץ גיבוי של הפרויקט הזה למחשב</span></button>
+        <button class="savebtn" id="s-backup"><strong>העתק גיבוי</strong><span>כל העץ כגיבוי שאפשר לטעון בחזרה</span></button>
+        <button class="savebtn" id="s-load"><strong>טען גיבוי</strong><span>הדביקו גיבוי או בחרו קובץ גיבוי</span></button>
+      </div>
+      <div class="loadbox" id="loadbox" hidden>
+        <label for="i-in" class="note">הדביקו כאן את הגיבוי. הטעינה מחליפה את העץ של הפרויקט הזה בלבד.</label>
+        <textarea id="i-in" class="small" spellcheck="false" placeholder="הדביקו כאן את טקסט הגיבוי"></textarea>
+        <div class="foot">
+          <input type="file" id="i-file" accept=".json,application/json,text/plain" aria-label="או בחרו קובץ גיבוי">
+          <button class="btn primary" id="i-go">טען</button>
+        </div>
+        <div class="err" id="i-err" role="alert"></div>
+        <div class="okbox" id="i-ok" hidden></div>
+      </div>
+      <div class="loadbox" id="fallbox" hidden>
+        <span class="note">ההעתקה האוטומטית לא עבדה כאן. הטקסט מסומן למטה: העתיקו אותו עם Ctrl+C או ⌘C.</span>
+        <textarea id="fall" class="small" readonly spellcheck="false" aria-label="טקסט להעתקה"></textarea>
+      </div>
+      <p class="note" id="dl-note">הורדת קובץ לא זמינה בתצוגה הזו, ולכן אפשר להעתיק את הגיבוי ללוח.</p>
+      <details class="adv">
+        <summary>מתקדם</summary>
+        <div class="mb2">
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" id="t-json" aria-selected="true">גיבוי (JSON)</button>
+            <button class="tab" role="tab" id="t-md" aria-selected="false">Markdown + תרשים Mermaid</button>
+          </div>
+          <textarea id="x-out" readonly spellcheck="false" aria-label="תוכן מתקדם"></textarea>
+          <div class="foot">
+            <button class="btn" id="x-copy">העתקה</button>
+            <button class="btn danger" id="b-resetall">התחלת הפרויקט הזה מחדש מהתבנית שלו</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="m-proj" dir="rtl" lang="he" hidden>
+  <div class="modal narrowm" role="dialog" aria-modal="true" aria-labelledby="mp-t">
+    <header><h3 id="mp-t">פרויקט חדש</h3><button class="btn sm" data-close>סגירה</button></header>
+    <form class="mb" id="np-form" autocomplete="off">
+      <div class="field"><label for="np-name">שם הפרויקט <small>חובה</small></label>
+        <input id="np-name" type="text" dir="auto" maxlength="80" placeholder="למשל: ניתוח חוזים ספקים"></div>
+      <div class="field"><label for="np-desc">תיאור או מטרה קצרה <small>לא חובה</small></label>
+        <textarea id="np-desc" dir="auto" rows="2" maxlength="300" placeholder="למה הפרויקט נועד"></textarea></div>
+      <fieldset class="field basebox" id="np-basebox"><legend class="flabel">להתחיל מ:</legend>
+        <label class="radio"><input type="radio" name="np-base" value="full" checked> <span><strong>תבנית מלאה (8 סוכנים) <button type="button" class="info" data-tip="מתאים למשימות מורכבות עם מעקב, עיבוד במקביל ובקרה (כמו ניתוח דוחות או מסמכים ארוכים)." aria-label="הסבר: מתאים למשימות מורכבות עם מעקב, עיבוד במקביל ובקרה (כמו ניתוח דוחות או מסמכים ארוכים).">i</button></strong><small>מנהל העבודה ועוד 7 בועות, עד 2 סבבי תיקון, 2 מסלולים במקביל</small></span></label>
+        <label class="radio"><input type="radio" name="np-base" value="light"> <span><strong>תבנית קלה (3 סוכנים) <button type="button" class="info" data-tip="מתאים למשימות פשוטות ומהירות: קליטה ← עיבוד ← תוצר סופי." aria-label="הסבר: מתאים למשימות פשוטות ומהירות: קליטה ← עיבוד ← תוצר סופי.">i</button></strong><small>שלוש בועות בשורה אחת, בלי סבבי תיקון</small></span></label>
+        <label class="radio"><input type="radio" name="np-base" value="empty"> <span><strong>עץ ריק (מאפס) <button type="button" class="info" data-tip="להרכבת סוכנים וחיבורים באופן עצמאי לחלוטין." aria-label="הסבר: להרכבת סוכנים וחיבורים באופן עצמאי לחלוטין.">i</button></strong><small>מתחילים בלי בועות ומוסיפים לבד</small></span></label>
+        <label class="radio" id="np-copy-row"><input type="radio" name="np-base" value="copy"> <span><strong>שכפול מפרויקט קיים <button type="button" class="info" data-tip="לוקח עץ של פרויקט שכבר בנית ויוצר ממנו עותק נפרד. שינויים בעותק לא משנים את המקור." aria-label="הסבר: לוקח עץ של פרויקט שכבר בנית ויוצר ממנו עותק נפרד. שינויים בעותק לא משנים את המקור.">i</button></strong><small>עותק של העץ, בלי לשנות את המקור</small></span></label>
+        <select id="np-copy" aria-label="מאיזה פרויקט לשכפל" hidden></select>
+        <label class="radio"><input type="radio" name="np-base" value="backup"> <span><strong>גיבוי ששמרתי <button type="button" class="info" data-tip="טוען עץ ששמרת קודם בכפתור &quot;הורד גיבוי&quot; או &quot;העתק גיבוי&quot;." aria-label="הסבר: טוען עץ ששמרת קודם בכפתור &quot;הורד גיבוי&quot; או &quot;העתק גיבוי&quot;.">i</button></strong><small>הדבקת טקסט גיבוי או בחירת קובץ</small></span></label>
+        <div id="np-backup" hidden class="loadbox">
+          <textarea id="np-backup-tx" class="small" spellcheck="false" placeholder="הדביקו כאן את טקסט הגיבוי" aria-label="טקסט הגיבוי"></textarea>
+          <input type="file" id="np-file" accept=".json,application/json,text/plain" aria-label="או בחרו קובץ גיבוי">
+        </div>
+      </fieldset>
+      <div class="err" id="np-err" role="alert"></div>
+      <div class="foot"><span></span><button class="btn primary" id="np-go" type="submit">יצירה ופתיחה</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="m-help" dir="rtl" lang="he" hidden>
+  <div class="modal narrowm" role="dialog" aria-modal="true" aria-labelledby="mh-t">
+    <header><h3 id="mh-t">איך זה עובד? 💡</h3><button class="btn sm" data-close>סגירה</button></header>
+    <div class="mb">
+      <ol class="steps">
+        <li><strong>צור פרויקט ובחר תבנית מתאימה.</strong><span>במסך "הפרויקטים שלי" לוחצים על "+ פרויקט חדש". תבנית קלה מתאימה למשימה פשוטה, תבנית מלאה למשימה מורכבת, ועץ ריק למי שרוצה לבנות לבד.</span></li>
+        <li><strong>לחץ על בועה כדי להגדיר במילים פשוטות מה הסוכן עושה.</strong><span>בכרטיס שנפתח כותבים מה הסוכן עושה, ממי הוא מקבל מידע ולמי הוא מעביר אותו. ליד כל שדה יש <b class="i-demo">i</b> עם הסבר.</span></li>
+        <li><strong>בדוק את זרימת החיצים כדי לוודא שהמידע עובר נכון מסוכן לסוכן.</strong><span>חץ רציף ירוק: המידע עובר הלאה. חץ מקווקו כתום: שני סוכנים בודקים ומתקנים יחד, עד 2 סבבים. הכול צריך להתחיל ב"כניסה" ולהגיע ל"תוצאה".</span></li>
+      </ol>
+      <p class="note">השינויים נשמרים אוטומטית. כדי לשמור עותק נוסף, לחצו על "שמירה וגיבוי".</p>
+      <div class="foot"><span></span><button class="btn primary" data-close>הבנתי</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="tip" id="tip" dir="rtl" role="tooltip" hidden></div>
+
+<div class="toast" id="toast" dir="rtl" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const LS_KEY = "agent-tree-studio-v1";
+const TODAY = () => new Date().toISOString().slice(0,10);
+const rnd = () => Math.random().toString(36).slice(2,7);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const str = v => (typeof v === "string" ? v : (v == null ? "" : String(v)));
+const clampInt = (v, lo, hi, dflt) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+
+/* ---------- base data (from the framework doc) ---------- */
+const DEFAULT_STATE = {
+  version: 1,
+  settings: { parallelTracks: 2, maxIterations: 2 },
+  agents: [
+    { id:"a00", kind:"orchestrator", name:"Agent_00_Orchestrator", domain:"ניהול תהליך וקבלת החלטות",
+      role:"מנהל את זרימת העבודה בין כל הסוכנים, מחזיק את מצב המשימה, מאשר תוכניות ומכריע כשסבב תיקון נתקע. אינו מבצע עבודת תוכן בעצמו.",
+      inputs:"מ-Agent_01 (F01): ClarificationRequest\nמ-Agent_02 (F02): TaskPlan\nמ-Agent_05 (F06): EscalationNotice\nכולם JSON",
+      outputs:"החלטות קצרות וברורות: אישור או תיקון לתוכנית, תשובה לשאלת הבהרה, או הכרעה (לקבל / לנסות שוב / לעצור).", noData:"אם חסר מידע להכרעה: לשאול את המשתמש שאלה אחת ממוקדת.",
+      comm:{pipeline:false, feedback:true, parallel:false}, track:"",
+      constraints:"מעביר שאלות למשתמש רק כשאי אפשר להכריע מהקשר.", done:"כל הסוכנים דיווחו סיום, או שהתקבלה החלטת stop." },
+    { id:"a01", kind:"agent", name:"Agent_01_Intake", domain:"קליטת בקשות וחומרי מקור",
+      role:"מקבל את הבקשה והחומרים כמו שהם, מנרמל אותם לתבנית אחידה, ומסמן פערים או ערפול שמחייבים הבהרה.",
+      inputs:"מ-Input (P01): טקסט חופשי + קבצים/קישורים\nמ-Agent_00 (F01): ClarificationAnswer",
+      outputs:"סיכום מסודר של הבקשה: מטרה, היקף, מקורות, מגבלות, צורת התוצר הסופי והנחות.", noData:"אם פרט חסר: לסמן אותו כ\"חסר\" ולבקש הבהרה, לא לנחש.",
+      comm:{pipeline:true, feedback:true, parallel:false}, track:"",
+      constraints:"לא מפרש ולא מעבד תוכן, רק מארגן.", done:"כל שדות TaskBrief מלאים או מסומנים כהנחה מפורשת." },
+    { id:"a02", kind:"agent", name:"Agent_02_Decomposer", domain:"תכנון ופירוק משימות",
+      role:"מפרק את ה-TaskBrief למשימות משנה עצמאיות ומנתב כל אחת למסלול העיבוד המתאים (A או B).",
+      inputs:"מ-Agent_01 (P02): TaskBrief\nמ-Agent_00 (F02): PlanApproval",
+      outputs:"רשימת משימות משנה. לכל משימה: מסלול (א' או ב'), הוראות, חומרים, ומה נחשב תוצאה טובה.", noData:"אם אי אפשר לפרק: להעביר משימה אחת שלמה ולציין למה.",
+      comm:{pipeline:true, feedback:true, parallel:false}, track:"",
+      constraints:"כל משימת משנה חייבת לכלול קריטריוני קבלה שניתנים לבדיקה.", done:"התוכנית אושרה ב-F02 וכל משימות המשנה נשלחו." },
+    { id:"a03", kind:"agent", name:"Agent_03_Worker_A", domain:"תחום מקצועי של מסלול A (למילוי)",
+      role:"מבצע את משימות המשנה של מסלול A לפי ההוראות וקריטריוני הקבלה, ומחזיר תוצר עם מקורות.",
+      inputs:"מ-Agent_02 (P03): SubTask[] של מסלול A\nמ-Agent_05 (F03): ValidationReport",
+      outputs:"התוצר של כל משימת משנה, עם מקורות, רמת ביטחון והערות.", noData:"אם לא נמצא מידע: לכתוב \"לא נמצא\" ולציין איפה חיפש.",
+      comm:{pipeline:true, feedback:true, parallel:true}, track:"A",
+      constraints:"לא חורג מהיקף משימת המשנה. מסמן אי-ודאות במקום לנחש.", done:"כל קריטריוני הקבלה של משימת המשנה מקוימים." },
+    { id:"a04", kind:"agent", name:"Agent_04_Worker_B", domain:"תחום מקצועי של מסלול B (למילוי)",
+      role:"מבצע את משימות המשנה של מסלול B לפי ההוראות וקריטריוני הקבלה, ומחזיר תוצר עם מקורות.",
+      inputs:"מ-Agent_02 (P04): SubTask[] של מסלול B\nמ-Agent_05 (F04): ValidationReport",
+      outputs:"התוצר של כל משימת משנה, עם מקורות, רמת ביטחון והערות.", noData:"אם לא נמצא מידע: לכתוב \"לא נמצא\" ולציין איפה חיפש.",
+      comm:{pipeline:true, feedback:true, parallel:true}, track:"B",
+      constraints:"לא חורג מהיקף משימת המשנה. מסמן אי-ודאות במקום לנחש.", done:"כל קריטריוני הקבלה של משימת המשנה מקוימים." },
+    { id:"a05", kind:"agent", name:"Agent_05_Validator", domain:"בקרת איכות ואימות",
+      role:"בודק כל WorkResult מול קריטריוני הקבלה, מחזיר לתיקון תוצר שלא עומד, ומעביר הלאה רק תוצרים מאומתים.",
+      inputs:"מ-Agent_03 (P05) ומ-Agent_04 (P06): WorkResult\nמ-Agent_06 (F05): DraftOutput\nמ-Agent_00 (F06): Decision",
+      outputs:"לכל תוצר: עבר או לא עבר, ומה בדיוק צריך לתקן. רק תוצרים שעברו ממשיכים הלאה.", noData:"אם אין מספיק מידע לבדיקה: לסמן \"לא ניתן לאמת\" ולהעביר למנהל העבודה.",
+      comm:{pipeline:true, feedback:true, parallel:false}, track:"",
+      constraints:"לא מתקן בעצמו, רק מצביע על הבעיה. אחרי מגבלת הסבבים מסלים ל-Agent_00.", done:"כל משימות המשנה בסטטוס pass או עם החלטת Orchestrator." },
+    { id:"a06", kind:"agent", name:"Agent_06_Synthesizer", domain:"איחוד וסינתזה",
+      role:"ממזג את כל התוצרים המאומתים לטיוטה אחת קוהרנטית, מיישב סתירות בין מסלולים ועונה על ה-goal שב-TaskBrief.",
+      inputs:"מ-Agent_05 (P07): ValidatedResult[]\nמ-Agent_05 (F05): ConsistencyReport",
+      outputs:"טיוטה אחת מסודרת: תקציר, פרקים, מקורות ושאלות פתוחות.", noData:"אם יש סתירה שאי אפשר ליישב: להציג את שתי הגרסאות ולסמן אותן.",
+      comm:{pipeline:true, feedback:true, parallel:false}, track:"",
+      constraints:"לא מוסיף תוכן שלא עבר אימות.", done:"ConsistencyReport נקי מסתירות." },
+    { id:"a07", kind:"agent", name:"Agent_07_Publisher", domain:"עיצוב והפקה",
+      role:"ממיר את ה-DraftOutput לפורמט היעד שהוגדר ב-output_format, מוסיף מטא-דאטה ומוסר למשתמש.",
+      inputs:"מ-Agent_06 (P08): DraftOutput",
+      outputs:"התוצר הסופי בצורה שביקשו (מסמך, טבלה, מצגת או קובץ נתונים).", noData:"אם צורת התוצר לא הוגדרה: מסמך קצר עם כותרות.",
+      comm:{pipeline:true, feedback:false, parallel:false}, track:"",
+      constraints:"משנה צורה בלבד, לא תוכן.", done:"התוצר תואם ל-output_format במלואו." }
+  ],
+  paths: [
+    { id:"P01", from:"IN",  to:"a01", type:"pipeline", format:"בקשה גולמית + קבצים/מקורות" },
+    { id:"P02", from:"a01", to:"a02", type:"pipeline", format:"TaskBrief (JSON)" },
+    { id:"P03", from:"a02", to:"a03", type:"pipeline", format:"SubTask[] של מסלול A" },
+    { id:"P04", from:"a02", to:"a04", type:"pipeline", format:"SubTask[] של מסלול B" },
+    { id:"P05", from:"a03", to:"a05", type:"pipeline", format:"WorkResult" },
+    { id:"P06", from:"a04", to:"a05", type:"pipeline", format:"WorkResult" },
+    { id:"P07", from:"a05", to:"a06", type:"pipeline", format:"ValidatedResult[]" },
+    { id:"P08", from:"a06", to:"a07", type:"pipeline", format:"DraftOutput" },
+    { id:"P09", from:"a07", to:"OUT", type:"pipeline", format:"תוצר סופי בפורמט היעד" },
+    { id:"F01", from:"a01", to:"a00", type:"feedback", format:"ClarificationRequest ↔ ClarificationAnswer", maxIterations:null },
+    { id:"F02", from:"a02", to:"a00", type:"feedback", format:"TaskPlan ↔ PlanApproval", maxIterations:null },
+    { id:"F03", from:"a05", to:"a03", type:"feedback", format:"ValidationReport ↔ WorkResult מתוקן", maxIterations:null },
+    { id:"F04", from:"a05", to:"a04", type:"feedback", format:"ValidationReport ↔ WorkResult מתוקן", maxIterations:null },
+    { id:"F05", from:"a06", to:"a05", type:"feedback", format:"DraftOutput ↔ ConsistencyReport", maxIterations:null },
+    { id:"F06", from:"a05", to:"a00", type:"feedback", format:"EscalationNotice ↔ Decision", maxIterations:null }
+  ],
+  log: [ { t:"2026-11-26", text:"גרסה ראשונה: מנהל העבודה ועוד 7 בועות" } ]
+};
+const TERMINALS = { IN:{ name:"כניסה", sub:"הבקשה והחומרים" }, OUT:{ name:"תוצאה", sub:"התוצר הסופי" } };
+const HE_LETTERS = "אבגדהוזחטי";
+const heTrack = t => { const i = String(t).charCodeAt(0) - 65; return i >= 0 && i < HE_LETTERS.length ? HE_LETTERS[i] + "'" : t; };
+const BLANK = { type:"custom", templateId:null, domain:"", role:"", inputs:"", outputs:"", noData:"", comm:{pipeline:true, feedback:false, parallel:false}, track:"", constraints:"", done:"" };
+const LIGHT_STATE = {
+  version:1, settings:{ parallelTracks:2, maxIterations:2 },
+  agents:[
+    { id:"l01", kind:"agent", name:"Agent_01_Intake", domain:"קליטה", role:"מקבל את הבקשה והחומרים ומסדר אותם בצורה אחידה וברורה לעיבוד.", inputs:"", outputs:"סיכום קצר של הבקשה והחומרים, מסודר לעיבוד.", noData:"אם חסר חומר: לכתוב מה חסר ולא להמציא.", comm:{pipeline:true, feedback:false, parallel:false}, track:"", constraints:"", done:"" },
+    { id:"l02", kind:"agent", name:"Agent_02_Processor", domain:"עיבוד", role:"מבצע את העבודה העיקרית על החומר שקיבל ומחזיר תוצאה.", inputs:"", outputs:"התוצאה של העבודה העיקרית, בנקודות קצרות.", noData:"אם לא נמצא מידע: לכתוב \"לא נמצא\".", comm:{pipeline:true, feedback:false, parallel:false}, track:"", constraints:"", done:"" },
+    { id:"l03", kind:"agent", name:"Agent_03_Publisher", domain:"תוצר סופי", role:"מסדר את התוצאה בצורה הסופית שביקשו ומוסר אותה.", inputs:"", outputs:"התוצר הסופי בצורה שביקשו.", noData:"אם צורת התוצר לא הוגדרה: מסמך קצר עם כותרות.", comm:{pipeline:true, feedback:false, parallel:false}, track:"", constraints:"", done:"" }
+  ],
+  paths:[
+    { id:"P01", from:"IN", to:"l01", type:"pipeline", format:"" },
+    { id:"P02", from:"l01", to:"l02", type:"pipeline", format:"" },
+    { id:"P03", from:"l02", to:"l03", type:"pipeline", format:"" },
+    { id:"P04", from:"l03", to:"OUT", type:"pipeline", format:"" }
+  ], log:[] };
+const EMPTY_STATE = { version:1, settings:{ parallelTracks:2, maxIterations:2 }, agents:[], paths:[], log:[] };
+const TEMPLATES = { full:DEFAULT_STATE, light:LIGHT_STATE, empty:EMPTY_STATE };
+[DEFAULT_STATE, LIGHT_STATE].forEach(t => t.agents.forEach(x => { x.type = guessType(x); x.templateId = null; }));
+const TEMPLATE_NAME = { full:"התבנית המלאה (8 סוכנים)", light:"התבנית הקלה (3 סוכנים)", empty:"עץ ריק", copy:"שכפול", backup:"גיבוי" };
+
+/* ---------- state ---------- */
+const AGENT_TYPE_SET = new Set(["orchestrator", "intake", "decomposer", "worker", "validator", "synthesizer", "publisher", "processor", "locator", "extractor", "formatter", "custom"]);
+function guessType(a){
+  if (a && a.kind === "orchestrator") return "orchestrator";
+  const n = String((a && a.name) || "").toLowerCase();
+  for (const t of ["intake", "decomposer", "worker", "validator", "synthesizer", "publisher", "processor"]) if (n.includes(t)) return t;
+  return "custom";
+}
+function normalize(o){
+  if (!o || typeof o !== "object" || !Array.isArray(o.agents) || !Array.isArray(o.paths)) return null;
+  const s = { version:1,
+    settings:{ parallelTracks:clampInt(o.settings && o.settings.parallelTracks,1,6,2), maxIterations:clampInt(o.settings && o.settings.maxIterations,1,9,2) },
+    agents:[], paths:[], log:[] , dropped:0 };
+  const ids = new Set();
+  o.agents.forEach(a => {
+    if (!a || typeof a !== "object") return;
+    let id = str(a.id).replace(/[^A-Za-z0-9_]/g,"");
+    if (!id || ids.has(id) || id === "IN" || id === "OUT") id = "a" + rnd();
+    ids.add(id);
+    const c = a.comm || {};
+    s.agents.push({ id, kind: a.kind === "orchestrator" ? "orchestrator" : "agent",
+      name: str(a.name), domain:str(a.domain), role:str(a.role), inputs:str(a.inputs), outputs:str(a.outputs), noData:str(a.noData),
+      type: AGENT_TYPE_SET.has(a.type) ? a.type : guessType(a), templateId: typeof a.templateId === "string" ? a.templateId : null,
+      comm:{ pipeline:!!c.pipeline, feedback:!!c.feedback, parallel:!!c.parallel },
+      track: str(a.track).toUpperCase().replace(/[^A-Z]/g,"").slice(0,1), constraints:str(a.constraints), done:str(a.done) });
+  });
+  o.paths.forEach(p => {
+    if (!p || typeof p !== "object") { s.dropped++; return; }
+    p = Object.assign({}, p, { from:str(p.from).replace(/[^A-Za-z0-9_]/g,""), to:str(p.to).replace(/[^A-Za-z0-9_]/g,"") });
+    if (!p.from || !p.to || p.from === p.to) { s.dropped++; return; }
+    const type = p.type === "feedback" ? "feedback" : "pipeline";
+    let id = str(p.id).replace(/[^A-Za-z0-9_]/g,"");
+    if (!id || s.paths.some(q => q.id === id)) id = nextPathId(s.paths, type);
+    s.paths.push({ id, from:p.from, to:p.to, type, format:str(p.format),
+      maxIterations: (p.maxIterations == null || p.maxIterations === "") ? null : clampInt(p.maxIterations,1,9,null) });
+  });
+  if (Array.isArray(o.log)) s.log = o.log.filter(x => x && typeof x.text === "string").map(x => ({ t:str(x.t), text:x.text })).slice(-200);
+  return s;
+}
+let state = clone(DEFAULT_STATE);
+let selectedId = "a00";
+function save(){ touchProject(); }
+
+function logEntry(text){
+  const last = state.log[state.log.length-1];
+  if (last && last.text === text && last.t === TODAY()) return;
+  state.log.push({ t:TODAY(), text }); if (state.log.length > 200) state.log.shift();
+  renderLog();
+}
+function nextPathId(paths, type){
+  const pre = type === "feedback" ? "F" : "P";
+  let max = 0; paths.forEach(p => { const m = new RegExp("^" + pre + "(\\d+)$").exec(p.id); if (m) max = Math.max(max, +m[1]); });
+  return pre + String(max + 1).padStart(2, "0");
+}
+function nextAgentNum(){
+  let max = -1; state.agents.forEach(a => { const m = /^Agent_(\d+)/.exec(a.name); if (m) max = Math.max(max, +m[1]); });
+  return String(max + 1).padStart(2, "0");
+}
+const agentById = id => state.agents.find(a => a.id === id);
+const nodeName = id => TERMINALS[id] ? TERMINALS[id].name : (agentById(id) ? (agentById(id).name || "בועה חדשה") : "בועה שנמחקה");
+const exists = id => id === "IN" || id === "OUT" || !!agentById(id);
+const effIt = p => p.maxIterations || state.settings.maxIterations;
+const pathsOf = id => state.paths.filter(p => p.from === id || p.to === id);
+
+/* ---------- layout ---------- */
+const NW = 192, NH = 62, TW = 160, RH = 116, CG = 30, ORCH_GAP = 110, PADX = 24, PADT = 34;
+function computeLayout(){
+  const orch = state.agents.filter(a => a.kind === "orchestrator");
+  const flow = state.agents.filter(a => a.kind !== "orchestrator");
+  const flowIds = new Set(flow.map(a => a.id)); flowIds.add("IN"); flowIds.add("OUT");
+  const pipe = state.paths.filter(p => p.type === "pipeline" && flowIds.has(p.from) && flowIds.has(p.to) && p.to !== "IN" && p.from !== "OUT");
+  const rank = { IN:0 }; const cap = flow.length + 1;
+  for (let k = 0; k <= cap; k++){
+    let changed = false;
+    pipe.forEach(p => { if (p.to === "OUT" || rank[p.from] == null) return; const r = rank[p.from] + 1;
+      if (r <= cap && (rank[p.to] == null || r > rank[p.to])) { rank[p.to] = r; changed = true; } });
+    if (!changed) break;
+  }
+  let maxR = 0; flow.forEach(a => { if (rank[a.id] != null) maxR = Math.max(maxR, rank[a.id]); });
+  const rows = []; rows[0] = ["IN"];
+  for (let r = 1; r <= maxR; r++) rows[r] = [];
+  const loose = [];
+  flow.forEach(a => { if (rank[a.id] != null) rows[rank[a.id]].push(a.id); else loose.push(a.id); });
+  const outRow = maxR + 1; rows[outRow] = ["OUT"];
+  const order = id => state.agents.findIndex(a => a.id === id);
+  rows.forEach(row => row.sort((x, y) => {
+    const ax = agentById(x), ay = agentById(y);
+    const tx = ax && ax.track ? ax.track : "~", ty = ay && ay.track ? ay.track : "~";
+    return tx < ty ? -1 : tx > ty ? 1 : order(x) - order(y);
+  }));
+  const allRows = rows.slice(); if (loose.length) allRows.push(loose);
+  const maxCols = Math.max(1, ...allRows.map(r => r.length));
+  const mainW = maxCols * NW + (maxCols - 1) * CG;
+  const ox = orch.length ? PADX + NW + ORCH_GAP : PADX;
+  const pos = {};
+  allRows.forEach((row, ri) => {
+    const rowW = row.length * NW + (row.length - 1) * CG;
+    const start = ox + (mainW - rowW) / 2;
+    const y = PADT + ri * RH + (ri > outRow ? 26 : 0);
+    row.forEach((id, i) => {
+      const w = TERMINALS[id] ? TW : NW;
+      const slotX = start + rowW - (i + 1) * NW - i * CG; // RTL: first item on the right
+      const x = slotX + (NW - w) / 2;
+      pos[id] = { x, y, w, h:NH, cx:x + w/2, cy:y + NH/2 };
+    });
+  });
+  orch.forEach((a, i) => { const x = PADX, y = PADT + (1 + i) * RH; pos[a.id] = { x, y, w:NW, h:NH, cx:x + NW/2, cy:y + NH/2 }; });
+  const width = ox + mainW + PADX;
+  const height = PADT + (allRows.length - 1) * RH + NH + (loose.length ? 26 : 0) + 28;
+  return { pos, rows, loose, outRow, width, height, looseY: loose.length ? pos[loose[0]].y : null };
+}
+
+function rectHit(c, w, h, dx, dy, pad){
+  const hw = w/2 + pad, hh = h/2 + pad;
+  const t = Math.min(dx ? hw/Math.abs(dx) : Infinity, dy ? hh/Math.abs(dy) : Infinity);
+  return [c[0] + dx*t, c[1] + dy*t];
+}
+
+
+/* ---------- map render ---------- */
+const svg = document.getElementById("map");
+function renderMap(){
+  const L = computeLayout(), P = L.pos;
+  const HEALTH = checkHealth(); renderHealth(HEALTH); const warnIds = new Set(HEALTH.map(h => h.id).filter(Boolean));
+  svg.setAttribute("viewBox", `0 0 ${Math.ceil(L.width)} ${Math.ceil(L.height)}`);
+  svg.style.maxWidth = Math.ceil(L.width * 1.15) + "px"; svg.style.minWidth = Math.min(640, Math.ceil(L.width)) + "px";
+  svg.classList.toggle("has-sel", !!selectedId);
+  let out = `<defs>
+    <marker id="mk-pipe" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--pipe)"/></marker>
+    <marker id="mk-fb" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--fb)"/></marker>
+  </defs>`;
+  // parallel bands
+  L.rows.forEach(row => {
+    const tracked = row.filter(id => { const a = agentById(id); return a && a.track; });
+    if (tracked.length < 2) return;
+    const xs = tracked.map(id => P[id]);
+    const x0 = Math.min(...xs.map(p => p.x)) - 14, x1 = Math.max(...xs.map(p => p.x + p.w)) + 14;
+    const y0 = xs[0].y - 26, y1 = xs[0].y + NH + 12;
+    const n = new Set(tracked.map(id => agentById(id).track)).size;
+    out += `<g class="band"><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="12"/><text x="${x1-10}" y="${y0+16}" text-anchor="start" direction="rtl">${n === 2 ? "שני מסלולים במקביל" : n + " מסלולים במקביל"}</text></g>`;
+  });
+  if (L.loose.length) out += `<text class="rowlab" x="${L.width - PADX}" y="${L.looseY - 10}" text-anchor="start" direction="rtl">בועות שעוד לא מחוברות</text>`;
+  // edges
+  const pairCount = {}, orchLane = {};
+  const sel = selectedId;
+  const edgesHtml = [], labelsHtml = [];
+  state.paths.forEach(p => {
+    const a = P[p.from], b = P[p.to]; if (!a || !b) return;
+    const key = [p.from, p.to].sort().join("|");
+    const k = pairCount[key] = (pairCount[key] || 0) + 1;
+    const dx0 = b.cx - a.cx, dy0 = b.cy - a.cy, len = Math.hypot(dx0, dy0) || 1;
+    const nx = -dy0/len, ny = dx0/len;
+    const hasPipeTwin = state.paths.some(q => q !== p && q.type === "pipeline" && [q.from,q.to].sort().join("|") === key);
+    let off = 0;
+    if (p.type === "feedback") off = hasPipeTwin || k > 1 ? 72 * (k % 2 ? 1 : -1) * Math.ceil(k/2) : 22;
+    else if (k > 1) off = 30 * (k % 2 ? 1 : -1);
+    const sign = p.from < p.to ? 1 : -1; // stable side regardless of direction
+    const cxp = (a.cx + b.cx)/2 + nx*off*sign, cyp = (a.cy + b.cy)/2 + ny*off*sign;
+    let d1x = cxp - a.cx, d1y = cyp - a.cy; const l1 = Math.hypot(d1x, d1y) || 1; d1x/=l1; d1y/=l1;
+    let d2x = cxp - b.cx, d2y = cyp - b.cy; const l2 = Math.hypot(d2x, d2y) || 1; d2x/=l2; d2y/=l2;
+    let s = rectHit([a.cx, a.cy], a.w, a.h, d1x, d1y, 3), e = rectHit([b.cx, b.cy], b.w, b.h, d2x, d2y, 3);
+    let mx = .25*s[0] + .5*cxp + .25*e[0], my = .25*s[1] + .5*cyp + .25*e[1];
+    let dPath = `M${s[0].toFixed(1)},${s[1].toFixed(1)} Q${cxp.toFixed(1)},${cyp.toFixed(1)} ${e[0].toFixed(1)},${e[1].toFixed(1)}`;
+    const oa = agentById(p.from), ob = agentById(p.to);
+    const orchEnd = oa && oa.kind === "orchestrator" ? "from" : (ob && ob.kind === "orchestrator" ? "to" : null);
+    if (orchEnd && !(oa.kind === "orchestrator" && ob && ob.kind === "orchestrator")){
+      const O = orchEnd === "from" ? a : b, T = orchEnd === "from" ? b : a;
+      const lane = (orchLane[O.cx + "," + O.cy] = (orchLane[O.cx + "," + O.cy] || 0) + 1);
+      const side = T.cx >= O.cx ? 1 : -1;
+      const tx = side > 0 ? T.x - 3 : T.x + T.w + 3;
+      let os, oc1, oc2, oe;
+      if (Math.abs(T.cy - O.cy) < NH * 0.6){
+        const yy = (O.cy + T.cy) / 2;
+        os = [side > 0 ? O.x + O.w + 3 : O.x - 3, yy]; oe = [tx, yy];
+        oc1 = [os[0] + (oe[0]-os[0])/3, yy]; oc2 = [os[0] + 2*(oe[0]-os[0])/3, yy];
+      } else {
+        const down = T.cy > O.cy ? 1 : -1;
+        const lx = O.cx + (lane - 1) * 22 * side - 22 * side;
+        os = [lx, down > 0 ? O.y + O.h + 3 : O.y - 3]; oe = [tx, T.cy];
+        oc1 = [lx, T.cy]; oc2 = [lx, T.cy];
+      }
+      if (orchEnd === "to"){ const t1 = os; os = oe; oe = t1; const t2 = oc1; oc1 = oc2; oc2 = t2; }
+      s = os; e = oe;
+      dPath = `M${s[0].toFixed(1)},${s[1].toFixed(1)} C${oc1[0].toFixed(1)},${oc1[1].toFixed(1)} ${oc2[0].toFixed(1)},${oc2[1].toFixed(1)} ${e[0].toFixed(1)},${e[1].toFixed(1)}`;
+      if (Math.abs(T.cy - O.cy) < NH * 0.6){ mx = (s[0]+e[0])/2; my = (s[1]+e[1])/2; }
+      else { const cx = oc1[0], cy = oc1[1]; const hx = (orchEnd === "from" ? e[0] : s[0]); mx = (cx + hx) / 2; my = cy; }
+    }
+    let cls = "edge " + p.type;
+    if (sel){ cls += (p.from === sel || p.to === sel) ? " hi" : " dim"; }
+    const mk = p.type === "feedback" ? `marker-start="url(#mk-fb)" marker-end="url(#mk-fb)"` : `marker-end="url(#mk-pipe)"`;
+    const label = p.type === "feedback" ? `↺ עד ${effIt(p)}` : "";
+    const lw = label.length * 7.4 + 14;
+    const tip = p.type === "feedback" ? `${nodeName(p.from)} ו-${nodeName(p.to)} חוזרים לבדיקה ותיקון (עד ${effIt(p)} סבבים)` : `${nodeName(p.from)} מעביר הלאה אל ${nodeName(p.to)}`;
+    edgesHtml.push(`<g class="${cls}" data-pid="${esc(p.id)}"><title>${esc(tip)}</title><path d="${dPath}" ${mk}/></g>`);
+    if (label) labelsHtml.push(`<g class="${cls}"><g class="lab"><rect x="${(mx - lw/2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${lw.toFixed(1)}" height="18" rx="9"/><text x="${mx.toFixed(1)}" y="${(my + 3.8).toFixed(1)}" text-anchor="middle" direction="rtl">${esc(label)}</text></g></g>`);
+  });
+  out += edgesHtml.join("");
+  // nodes
+  const near = new Set(); if (sel){ near.add(sel); pathsOf(sel).forEach(p => { near.add(p.from); near.add(p.to); }); }
+  const nodeIds = ["IN", "OUT", ...state.agents.map(a => a.id)];
+  nodeIds.forEach(id => {
+    const p = P[id]; if (!p) return;
+    const t = TERMINALS[id], a = agentById(id);
+    let cls = "node" + (t ? " term" : "") + (a && a.kind === "orchestrator" ? " orch" : "") + (a && a.track ? " tracked" : "");
+    if (sel) cls += id === sel ? " sel" : (near.has(id) ? "" : " dim");
+    const isO = a && a.kind === "orchestrator";
+    const heb = !t && !isO && /[\u0590-\u05FF]/.test(nodeName(id));
+    const name = t ? t.name : (isO ? "מנהל העבודה" : nodeName(a.id)), sub = t ? t.sub : (isO ? a.name : (a.domain || "בלי נושא עדיין"));
+    const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+    const rx = t ? NH/2 : (a.kind === "orchestrator" ? 20 : 12);
+    let g = `<g class="${cls}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(name)}" aria-pressed="${id === sel}">`;
+    g += `<rect class="body" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${rx}"/>`;
+    if (a && a.kind === "orchestrator") g += `<rect x="${p.x + 5}" y="${p.y + 5}" width="${p.w - 10}" height="${p.h - 10}" rx="${rx - 4}" fill="none" style="stroke:var(--sel);opacity:.35"/>`;
+    g += `<text class="t1${t || isO || heb ? " he" : ""}" x="${p.cx}" y="${p.y + 26}" text-anchor="middle" direction="${t || isO || heb ? "rtl" : "ltr"}">${esc(trunc(name, t ? 18 : 24))}</text>`;
+    g += `<text class="t2${isO ? " mono" : ""}" x="${p.cx}" y="${p.y + 45}" text-anchor="middle" direction="${isO ? "ltr" : "rtl"}">${esc(trunc(sub, 28))}</text>`;
+    if (warnIds.has(id)) g += `<g class="wdot"><circle cx="${p.x + p.w - 4}" cy="${p.y + 4}" r="9"/><text x="${p.x + p.w - 4}" y="${p.y + 8.5}" text-anchor="middle">!</text></g>`;
+    if (a && a.track) g += `<rect class="trk" x="${p.x + 8}" y="${p.y - 9}" width="64" height="18" rx="9"/><text class="trk-t" x="${p.x + 40}" y="${p.y + 4}" text-anchor="middle" direction="rtl">מסלול ${esc(heTrack(a.track))}</text>`;
+    g += `<title>${esc(name)} · ${esc(sub)}</title></g>`;
+    out += g;
+  });
+  out += labelsHtml.join("");
+  svg.innerHTML = out;
+}
+svg.addEventListener("click", e => { const g = e.target.closest(".node"); if (g) select(g.dataset.id); });
+svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest(".node")) { e.preventDefault(); select(e.target.closest(".node").dataset.id); } });
+
+
+
+/* ---------- panel (plain-language card) ---------- */
+const panel = document.getElementById("panel");
+let pending = {};
+function select(id){
+  if (selectedId !== id){ lastCleared = null; lastTpl = null; tplOpen = false; tplConfirm = null; }
+  selectedId = id; pending = {};
+  renderMap(); renderPanel();
+}
+const isOrch = a => a && a.kind === "orchestrator";
+const display = id => { const a = agentById(id); return isOrch(a) ? "מנהל העבודה" : nodeName(id); };
+function edgesFor(id){
+  const ps = pathsOf(id);
+  return {
+    inc: ps.filter(p => p.type === "pipeline" && p.to === id),
+    out: ps.filter(p => p.type === "pipeline" && p.from === id),
+    fb: ps.filter(p => p.type === "feedback")
+  };
+}
+function chip(p, otherId, kind){
+  return `<span class="pchip ${exists(otherId) ? kind : "broken"}" ${exists(otherId) ? "" : 'title="חיבור שבור: הבועה הזו כבר לא קיימת"'}><button type="button" class="go" data-act="go" data-id="${esc(otherId)}">${esc(display(otherId))}</button><button type="button" class="x" data-act="delpath" data-pid="${esc(p.id)}" aria-label="הסרת החיבור עם ${esc(display(otherId))}" title="הסרת החיבור">×</button></span>`;
+}
+function adder(kind, selfId, exclude){
+  const ids = ["IN", ...state.agents.map(a => a.id), "OUT"].filter(x => x !== selfId && !exclude.includes(x));
+  const allowed = ids.filter(x => kind === "in" ? x !== "OUT" : kind === "out" ? x !== "IN" : (x !== "IN" && x !== "OUT"));
+  if (!allowed.length) return "";
+  return `<select class="adder" data-add="${kind}" aria-label="הוספת חיבור"><option value="">+ הוספה</option>${allowed.map(x => `<option value="${esc(x)}">${esc(display(x))}</option>`).join("")}</select>`;
+}
+function renderPanel(){
+  const id = selectedId;
+  if (!id){ panel.innerHTML = state.agents.length ? `<div class="pbody"><p class="empty">בחרו בועה במפה כדי לערוך אותה.</p></div>` : `<div class="pbody"><p class="empty">העץ עדיין ריק. לחצו על "+ הוספת בועה" כדי ליצור את הסוכן הראשון, ואז חברו אותו לכניסה ולתוצאה.</p><button type="button" class="btn primary" data-act="add-first">+ הוספת בועה</button></div>`; return; }
+  const t = TERMINALS[id];
+  if (t){
+    const e = edgesFor(id);
+    const list = id === "IN" ? e.out : e.inc;
+    panel.innerHTML = `<div class="phead"><span class="kind">${id === "IN" ? "נקודת הכניסה" : "נקודת התוצאה"}</span><h2 class="he-title">${esc(t.name)}</h2></div>
+      <div class="pbody"><p class="terminfo">${id === "IN" ? "מכאן הבקשה והחומרים נכנסים לעץ." : "לכאן יוצא התוצר הסופי."}</p>
+      <div class="field"><span class="flabel">${id === "IN" ? "מעביר מידע ל:" : "מקבל מידע מ:"}</span>
+      <div class="chips">${list.map(p => chip(p, id === "IN" ? p.to : p.from, "pipe")).join("") || `<span class="empty">עוד אין חיבור.</span>`}
+      ${adder(id === "IN" ? "out" : "in", id, list.map(p => id === "IN" ? p.to : p.from))}</div></div></div>`;
+    return;
+  }
+  const a = agentById(id); if (!a){ selectedId = null; renderPanel(); return; }
+  const e = edgesFor(id);
+  const tracks = []; for (let i = 0; i < Math.max(state.settings.parallelTracks, 1); i++) tracks.push(String.fromCharCode(65 + i));
+  if (a.track && !tracks.includes(a.track)) tracks.push(a.track);
+  const itVals = e.fb.map(effIt); const itShown = itVals.length ? Math.max(...itVals) : state.settings.maxIterations;
+  const showFb = a.comm.feedback || e.fb.length > 0;
+  const fbWarn = !a.comm.feedback && e.fb.length > 0;
+  panel.innerHTML = `
+    <div class="phead">
+      <div class="row"><span class="kind">${isOrch(a) ? "מנהל העבודה" : "כרטיס סוכן"}</span>
+        <span class="actions">
+          <button type="button" class="btn sm" data-act="dup">שכפול</button>
+          <button type="button" class="btn sm ${pending.reset ? "confirm" : ""}" data-act="reset">${pending.reset ? "בטוח? לחצו שוב" : "החזרה למקור"}</button>
+          <button type="button" class="btn sm ${pending.clear ? "confirm" : ""}" data-act="clearfields" title="מנקה את הטקסטים בכרטיס. השם והחיבורים נשארים.">${pending.clear ? "לנקות? לחצו שוב" : "נקה שדות"}</button>
+          <button type="button" class="btn sm ${pending.del ? "confirm" : "danger"}" data-act="del">${pending.del ? "בטוח? לחצו שוב" : "מחיקה"}</button>
+        </span></div>
+      <h2 id="p-name" dir="auto">${esc(nodeName(a.id))}</h2>
+      <p class="cardsum">${esc(a.domain || "בלי נושא עדיין")} · מקבל מ: ${esc(e.inc.map(p => display(p.from)).join(", ") || "אף אחד")} · מעביר ל: ${esc(e.out.map(p => display(p.to)).join(", ") || "אף אחד")}</p>
+      <span class="qmeter" id="q-meter"></span>
+    </div>
+    ${lastCleared && lastCleared.id === a.id ? `<div class="clearedbar"><span>השדות נוקו. השם והחיבורים נשארו.</span><button type="button" class="linkbtn" data-act="undo-clear">החזרת הטקסט</button></div>` : ""}
+    <form class="pbody" id="card" autocomplete="off" onsubmit="return false">
+      ${isOrch(a) ? "" : tplBlock(a)}
+      <h3 class="csec">מי הסוכן</h3>
+      <div class="field"><label for="f-name">שם הסוכן</label>
+        <input id="f-name" data-f="name" type="text" dir="auto" value="${esc(a.name)}" placeholder="לדוגמה: סוכן קליטה / סוכן בדיקת איכות"><p class="q" id="q-name" aria-live="polite"></p></div>
+      <div class="field"><label for="f-domain">נושא</label>
+        <input id="f-domain" data-f="domain" type="text" dir="auto" value="${esc(a.domain)}" placeholder="במה הסוכן מתמחה, למשל: חוזים, נתוני מכירות"><p class="q" id="q-domain" aria-live="polite"></p></div>
+      <h3 class="csec">המשימה</h3>
+      <div class="field taskbox"><label for="f-role" class="big-label"><span>מה הסוכן עושה <button type="button" class="info" data-tip="התפקיד של הסוכן במשפט או שניים. כתבו מה הוא עושה ומה הוא מוסר בסוף, כאילו אתם מסבירים לעובד חדש." aria-label="הסבר: התפקיד של הסוכן במשפט או שניים. כתבו מה הוא עושה ומה הוא מוסר בסוף, כאילו אתם מסבירים לעובד חדש.">i</button></span><small>המשימה המרכזית</small></label>
+        <textarea id="f-role" data-f="role" dir="auto" rows="5" placeholder="לדוגמה: קורא את הדו&quot;ח ומחלץ ממנו רק את שמות החברות והתאריכים.">${esc(a.role)}</textarea><p class="q" id="q-role" aria-live="polite"></p></div>
+      <h3 class="csec">התוצאה</h3>
+
+      <div class="field resultbox"><label for="f-outputs" class="big-label"><span>איך נראית התוצאה שהוא מעביר הלאה <button type="button" class="info" data-tip="מה בדיוק יוצא מהסוכן, בצורה קצרה וברורה: טבלה, רשימה, פסקה, כן/לא. כך הסוכן הבא יודע מה הוא מקבל." aria-label="הסבר: מה בדיוק יוצא מהסוכן, בצורה קצרה וברורה: טבלה, רשימה, פסקה, כן/לא. כך הסוכן הבא יודע מה הוא מקבל.">i</button></span><small>פורמט קצר וברור</small></label>
+        <textarea id="f-outputs" data-f="outputs" dir="auto" rows="3" placeholder="לדוגמה: טבלה עם שתי עמודות: שם החברה ותאריך.">${esc(a.outputs)}</textarea><p class="q" id="q-outputs" aria-live="polite"></p>
+        <label class="nodata" for="f-nodata"><span>כשאין מידע: <button type="button" class="info" data-tip="מה הסוכן עושה כשהוא לא מוצא את מה שחיפש. כלל ברור כאן מונע מהסוכן לנחש או להמציא." aria-label="הסבר: מה הסוכן עושה כשהוא לא מוצא את מה שחיפש. כלל ברור כאן מונע מהסוכן לנחש או להמציא.">i</button></span>
+          <input id="f-nodata" data-f="noData" type="text" dir="auto" value="${esc(a.noData)}" placeholder="לדוגמה: לכתוב &quot;לא נמצא&quot; ולא לנחש"></label></div>
+      <h3 class="csec">חיבורים לאחרים</h3>
+
+      <div class="field"><span class="flabel"><span>מקבל מידע מ: <button type="button" class="info" data-tip="קלט: מאיפה הסוכן מקבל את החומר שהוא עובד עליו. בחרו מהרשימה את הבועה (או את הכניסה) שמעבירה לו מידע. כל בחירה מוסיפה חץ במפה." aria-label="הסבר: קלט: מאיפה הסוכן מקבל את החומר שהוא עובד עליו. בחרו מהרשימה את הבועה (או את הכניסה) שמעבירה לו מידע. כל בחירה מוסיפה חץ במפה.">i</button></span></span>
+        <div class="chips">${e.inc.map(p => chip(p, p.from, "pipe")).join("") || `<span class="empty">עוד לא מקבל מאף אחד.</span>`}
+        ${adder("in", id, e.inc.map(p => p.from))}</div>
+        <details class="minor"${a.inputs ? "" : " open"}><summary>פירוט מה מתקבל (לא חובה)</summary><textarea data-f="inputs" class="detail-tx" dir="auto" rows="3" aria-label="פירוט מה מתקבל" placeholder="מה מתקבל ובאיזו צורה">${esc(a.inputs)}</textarea></details></div>
+
+      <div class="field"><span class="flabel"><span>מעביר את התוצאה ל: <button type="button" class="info" data-tip="פלט: לאן הסוכן שולח את מה שהוא סיים. בחרו את הבועה הבאה בתור (או את התוצאה הסופית). כל בחירה מוסיפה חץ במפה." aria-label="הסבר: פלט: לאן הסוכן שולח את מה שהוא סיים. בחרו את הבועה הבאה בתור (או את התוצאה הסופית). כל בחירה מוסיפה חץ במפה.">i</button></span></span>
+        <div class="chips">${e.out.map(p => chip(p, p.to, "pipe")).join("") || `<span class="empty">עוד לא מעביר לאף אחד.</span>`}
+        ${adder("out", id, e.out.map(p => p.to))}</div>
+</div>
+
+      <div class="field"><span class="flabel"><span>אופן העבודה <button type="button" class="info" data-tip="סוג התקשורת של הסוכן. מעביר הלאה: מסיים ושולח לבא בתור, בלי לחזור. חוזר לבדיקה ותיקון: עובד מול סוכן אחר הלוך ושוב עד שהתוצר תקין, עד 2 סבבים. עובד במקביל: עושה את החלק שלו באותו זמן עם סוכן אחר, כדי לחסוך זמן." aria-label="הסבר: סוג התקשורת של הסוכן. מעביר הלאה: מסיים ושולח לבא בתור, בלי לחזור. חוזר לבדיקה ותיקון: עובד מול סוכן אחר הלוך ושוב עד שהתוצר תקין, עד 2 סבבים. עובד במקביל: עושה את החלק שלו באותו זמן עם סוכן אחר, כדי לחסוך זמן.">i</button></span><small>אפשר לבחור יותר מאחד</small></span>
+        <div class="modes">
+          <button type="button" class="mode pipe" data-mode="pipeline" aria-pressed="${a.comm.pipeline}">מעביר הלאה<small>חד-כיווני</small></button>
+          <button type="button" class="mode fb" data-mode="feedback" aria-pressed="${a.comm.feedback}">חוזר לבדיקה ותיקון<small>עד ${itShown} סבבים</small></button>
+          <button type="button" class="mode par" data-mode="parallel" aria-pressed="${a.comm.parallel}">עובד במקביל<small>לצד סוכן אחר</small></button>
+        </div>
+        ${showFb ? `<div class="modebox fb">
+          <span>בודק ומתקן יחד עם:</span>
+          <div class="chips">${e.fb.map(p => chip(p, p.from === id ? p.to : p.from, "fb")).join("") || `<span class="empty">בחרו עם מי.</span>`}
+          ${adder("fb", id, e.fb.map(p => p.from === id ? p.to : p.from))}</div>
+          <label class="inline">עד <input id="f-it" type="number" min="1" max="9" value="${itShown}"> סבבי תיקון, ואז מנהל העבודה מחליט</label>
+          ${fbWarn ? `<span class="mismatch"><span>יש לסוכן חיבורי תיקון, אבל האפשרות לא מסומנת.</span><button type="button" class="linkbtn" data-act="clear-fb">הסרת חיבורי התיקון</button></span>` : ""}
+        </div>` : ""}
+        ${a.comm.parallel ? `<div class="modebox par"><label class="inline">עובד במסלול <select id="f-track" data-f="track">${tracks.map(x => `<option value="${x}"${a.track === x ? " selected" : ""}>${heTrack(x)}</option>`).join("")}</select> מתוך ${state.settings.parallelTracks} מסלולים במקביל</label></div>` : ""}
+      </div>
+
+      <details class="aux"${a.constraints || a.done ? "" : ""}><summary>פרטים נוספים (לא חובה)</summary>
+        <div class="field"><label for="f-constraints">מה הסוכן לא עושה</label><textarea id="f-constraints" data-f="constraints" dir="auto" rows="2">${esc(a.constraints)}</textarea></div>
+        <div class="field"><label for="f-done">מתי הסוכן סיים</label><textarea id="f-done" data-f="done" dir="auto" rows="2">${esc(a.done)}</textarea></div>
+      </details>
+    </form>`;
+  renderQuality(a);
+}
+/* ---------- card schema & gentle field checks ----------
+   CARD_FIELDS is the single description of the agent card. Ready-made agent templates
+   (planned, not built yet) will be plain objects in AGENT_TEMPLATES with the same keys,
+   e.g. { id:"validator-basic", type:"validator", label:"סוכן בדיקה", fields:{ role:"…", outputs:"…", noData:"…" } },
+   applied onto a card by copying `fields` and setting agent.type / agent.templateId. */
+const CARD_SCHEMA_VERSION = 2;
+const AGENT_TEMPLATES = [
+  { id:"role-locator", type:"locator", label:"מאתר ומחלק לחלקים", desc:"למצוא את הקטעים הרלוונטיים בחומר ולפרק ליחידות עבודה ברורות.", when:"יש מסמך או חומר ארוך/מבולגן וצריך קודם לאתר ולחלק לחלקים.", notWhen:"החומר כבר מחולק וצריך רק לשלוף פרטים או לסכם.",
+    fields:{ name:"סוכן איתור וחלוקה",
+      role:"עובר על חומר הגלם, מאתר רק את הקטעים שרלוונטיים למשימה ומחלק אותם ליחידות ברורות ונפרדות.",
+      outputs:"רשימה של קטעים ממוספרים. לכל קטע: כותרת קצרה, הטקסט עצמו, ומאיפה בחומר הוא נלקח.",
+      noData:"אם אין קטע רלוונטי: לכתוב \"לא נמצאו קטעים רלוונטיים\" ולא להעביר חומר לא קשור.",
+      constraints:"לא מסכם ולא משנה את הטקסט, רק מאתר ומחלק.",
+      done:"כל החומר נסרק וכל קטע רלוונטי מופיע ברשימה." } },
+  { id:"role-extractor", type:"extractor", label:"מחלץ נתונים", desc:"לשלוף פרטים מדויקים מתוך המידע הקיים בצורה נאמנה למקור, בלי להמציא.", when:"צריך נתונים ספציפיים (שמות, ערכים, מספרים, תאריכים, נ\"צ וכדומה).", notWhen:"צריך לנתח, להשוות או לסכם תוכן רחב.",
+    fields:{ name:"סוכן חילוץ נתונים",
+      role:"מוציא מתוך הטקסט רק את הפרטים שהוגדרו מראש (למשל שמות, תאריכים, סכומים), בדיוק כפי שהם כתובים, בלי להמציא מידע.",
+      outputs:"טבלה: שורה לכל פריט, עמודה לכל פרט שהוגדר, ועמודה שמראה מאיפה בטקסט הוא נלקח.",
+      noData:"אם פרט לא מופיע בטקסט: לכתוב \"לא נמצא\" בתא ולא לנחש.",
+      constraints:"לא מפרש, לא משלים ולא מחשב. מעתיק רק מה שכתוב.",
+      done:"כל פרט שהוגדר נבדק בכל הטקסט, וכל תא מלא או מסומן \"לא נמצא\"." } },
+  { id:"role-processor", type:"processor", label:"מעבד ומסכם", desc:"לרכז, להשוות, למיין או לתמצת את המידע לפי לוגיקה ברורה.", when:"יש מידע וצריך להבין ממנו תמונה מרוכזת או מסודרת יותר.", notWhen:"צריך רק לשנות צורת הצגה בלי לעבד את התוכן (לזה מתאים \"מעצב פורמט\").",
+    fields:{ name:"סוכן עיבוד וסיכום",
+      role:"מרכז את המידע שקיבל, מסדר ומנסח אותו מחדש לפי כלל ברור וקצר שהוגדר מראש (למשל: סיכום של עד 5 נקודות).",
+      outputs:"סיכום קצר בנקודות, לפי הכלל שהוגדר, עם הפניה למקור של כל נקודה.",
+      noData:"אם המידע שהתקבל חסר או סותר: לציין זאת בנקודה נפרדת ולא להשלים מהדמיון.",
+      constraints:"לא מוסיף מידע שלא התקבל.",
+      done:"כל המידע שהתקבל מופיע בסיכום או סומן כלא רלוונטי." } },
+  { id:"role-validator", type:"validator", label:"בודק איכות", desc:"לבדוק שלמות, עקביות והתאמה לדרישות, ולהחזיר לתיקון במידת הצורך (עד {N} סבבים).", when:"חשוב לוודא שאין חוסרים או סתירות לפני שממשיכים לשלב הבא או לתוצר הסופי.", notWhen:"זו פעולת קליטה ראשונית או עיצוב תצוגה בלבד.",
+    comm:{ feedback:true },
+    fields:{ name:"סוכן בדיקת איכות",
+      role:"בודק שהתוצאה שקיבל שלמה, עקבית ועומדת בדרישות. אם חסר משהו או שיש סתירה, מחזיר לתיקון עם הסבר מדויק (עד {N} סבבים).",
+      outputs:"החלטה: עבר או לא עבר. אם לא עבר: רשימה קצרה של מה חסר או סותר ומה בדיוק לתקן.",
+      noData:"אם אין מספיק מידע כדי לבדוק: לסמן \"לא ניתן לאמת\" ולהעביר למנהל העבודה.",
+      constraints:"לא מתקן בעצמו, רק מצביע על הבעיה.",
+      done:"התוצאה עברה, או שנגמרו {N} סבבי התיקון והעניין הועבר למנהל העבודה." } },
+  { id:"role-formatter", type:"formatter", label:"מעצב פורמט", desc:"לסדר את התוצאה במבנה/פורמט המבוקש (טבלה, סיכום קצר, תבנית קבועה) בלי לשנות את העובדות.", when:"הנתונים והתוכן כבר מוכנים וצריך רק להציג אותם בצורה נקייה ואחידה.", notWhen:"עדיין צריך לאתר, לחלץ, לנתח או לבדוק תקינות של המידע.",
+    fields:{ name:"סוכן עיצוב פורמט",
+      role:"מקבל את הנתונים המעובדים ומסדר אותם בתוצר הסופי המבוקש (למשל: טבלה מסודרת, סיכום קצר או פורמט קבוע מראש), בלי לשנות את העובדות והנתונים עצמם.",
+      outputs:"התוצר הסופי בפורמט שהוגדר מראש (למשל: טבלה עם כותרות קבועות), מוכן לשימוש בלי עריכה נוספת.",
+      noData:"אם חסר נתון שהפורמט דורש: להשאיר את המקום ריק עם הסימון \"חסר\" ולא להשלים.",
+      constraints:"לא משנה, לא מוסיף ולא מוחק עובדות או מספרים. משנה רק את הצורה.",
+      done:"כל הנתונים שהתקבלו מופיעים בתוצר, בפורמט שהוגדר, בלי שינוי בתוכן." } }
+];
+const TPL_KEYS = ["name", "role", "outputs", "noData", "constraints", "done"];
+const tplText = t => String(t).replace(/\{N\}/g, state.settings.maxIterations);
+let tplOpen = false, tplConfirm = null, lastTpl = null;
+const AGENT_TYPES = ["orchestrator", "intake", "decomposer", "worker", "validator", "synthesizer", "publisher", "processor", "locator", "extractor", "formatter", "custom"];
+const words = t => String(t || "").trim().split(/\s+/).filter(Boolean);
+const improve = why => ({ ok:false, why });
+const OK = { ok:true };
+const CHECKS = {
+  name(v){ const t = v.trim();
+    if (!t) return improve("חסר שם. תנו שם קצר שמתאר את התפקיד, למשל \"סוכן בדיקת איכות\".");
+    if (t.length < 3 || /^(agent(_\d+)?(_new)?|new|סוכן|בועה( חדשה)?)$/i.test(t)) return improve("השם כללי מדי. שם טוב אומר מה הסוכן עושה, למשל \"סוכן חילוץ תאריכים\".");
+    if (/worker|_new$/i.test(t)) return improve("השם עדיין כללי. כדאי לקרוא לסוכן לפי מה שהוא עושה בפועל.");
+    return OK; },
+  domain(v){ const t = v.trim();
+    if (!t || /למילוי/.test(t)) return improve("הנושא עוד לא מולא. כתבו במה הסוכן מתמחה, למשל \"חוזים\" או \"נתוני מכירות\".");
+    return OK; },
+  role(v){ const w = words(v);
+    if (!w.length) return improve("עוד לא כתוב מה הסוכן עושה. כתבו פעולה אחת ברורה ועל איזה מידע היא מתבצעת.");
+    if (w.length < 6) return improve("קצר מדי. נסו לציין איזו פעולה בדיוק מתבצעת ועל איזה מידע.");
+    if (w.length < 15 && /(^|\s)(מטפל|אחראי|עוזר|דואג|מתעסק|כל מה ש|דברים|וכו)/.test(v)) return improve("הניסוח כללי. נסו לציין איזו פעולה בדיוק מתבצעת ועל איזה מידע, במקום ניסוח כללי.");
+    if (w.length > 70) return improve("ארוך מאוד. נסו לקצר לשני משפטים, ולהעביר הגבלות ל\"פרטים נוספים\".");
+    return OK; },
+  outputs(v, a){ const w = words(v);
+    if (!w.length) return improve("עוד לא כתוב איך נראית התוצאה. ציינו צורה: טבלה, רשימה, פסקה קצרה או כן/לא.");
+    if (w.length < 4) return improve("קצר מדי. ציינו גם מה התוצאה כוללת, למשל \"רשימה של שמות חברות ותאריכים\".");
+    if (a && v.trim() === String(a.role || "").trim()) return improve("התוצאה זהה למשימה. כתבו כאן רק מה יוצא מהסוכן, לא מה הוא עושה.");
+    if (!/טבל|רשימ|פסק|סיכום|תקציר|json|מסמך|כן\/לא|כן או לא|נקוד|עמוד|שדות|טיוט|דו"ח|דוח|ציון|מספר|תשובה|החלט|תוצר|קובץ|מצגת|\{|עבר|פרקים|הערות|מקורות|משפט/i.test(v)) return improve("לא ברור באיזו צורה התוצאה יוצאת. הוסיפו מילה כמו טבלה, רשימה, סיכום או כן/לא.");
+    return OK; }
+};
+const CARD_FIELDS = [
+  { key:"name", label:"שם הסוכן", check:CHECKS.name },
+  { key:"domain", label:"נושא", check:CHECKS.domain },
+  { key:"role", label:"מה הסוכן עושה", check:CHECKS.role },
+  { key:"outputs", label:"איך נראית התוצאה", check:CHECKS.outputs },
+  { key:"noData", label:"כשאין מידע" },
+  { key:"inputs", label:"פירוט מה מתקבל" },
+  { key:"constraints", label:"מה הסוכן לא עושה" },
+  { key:"done", label:"מתי הסוכן סיים" }
+];
+const TEXT_KEYS = CARD_FIELDS.map(f => f.key).filter(k => k !== "name");
+function renderQuality(a){
+  if (!a) return;
+  let ok = 0, n = 0;
+  CARD_FIELDS.filter(f => f.check).forEach(f => {
+    const r = f.check(String(a[f.key] || ""), a); n++; if (r.ok) ok++;
+    const el = document.getElementById("q-" + f.key); if (!el) return;
+    el.className = "q " + (r.ok ? "ok" : "improve");
+    el.innerHTML = r.ok ? "✓ תקין" : `<b>יש מקום לשיפור:</b> ${esc(r.why)}`;
+  });
+  const m = document.getElementById("q-meter");
+  if (m){ m.className = "qmeter " + (ok === n ? "ok" : "improve"); m.textContent = ok === n ? "✓ האפיון נראה טוב" : `האפיון: ${ok} מתוך ${n} שדות תקינים`; }
+}
+let lastCleared = null;
+function tplBlock(a){
+  const tpl = lastTpl && lastTpl.id === a.id ? AGENT_TEMPLATES.find(t => t.id === lastTpl.tpl) : null;
+  let h = `<div class="tplbar"><button type="button" class="btn sm tplbtn" data-act="tpl-open" aria-expanded="${tplOpen}">מלא מתבנית תפקיד ${tplOpen ? "▴" : "▾"}</button><button type="button" class="info" data-tip="ממלא את השם, המשימה והתוצאה לפי תפקיד נפוץ, כדי שלא תתחילו משדות ריקים. אחרי המילוי אפשר לערוך הכול." aria-label="הסבר: ממלא את השם, המשימה והתוצאה לפי תפקיד נפוץ, כדי שלא תתחילו משדות ריקים. אחרי המילוי אפשר לערוך הכול.">i</button></div>`;
+  if (tpl) h += `<div class="clearedbar tplnote"><span>מולא מתבנית "${esc(tpl.label)}". אפשר לערוך הכול.</span><button type="button" class="linkbtn" data-act="tpl-undo">בטל החלפה</button></div>`;
+  if (tplConfirm && tplConfirm.id === a.id){
+    const t = AGENT_TEMPLATES.find(x => x.id === tplConfirm.tpl);
+    h += `<div class="tplconfirm" role="alert"><span>בכרטיס כבר יש טקסט ב: ${esc(tplConfirm.labels.join(", "))}. להחליף אותו בתבנית "${esc(t.label)}"?</span>
+      <span class="row2"><button type="button" class="btn sm confirm" data-act="tpl-apply">החלפה</button><button type="button" class="btn sm" data-act="tpl-cancel">ביטול</button></span></div>`;
+  } else if (tplOpen){
+    h += `<p class="tplhint">בחרו לפי מה שהסוכן צריך לעשות. לכל תפקיד: מה המטרה, מתי הוא מתאים ומתי עדיף אחר.</p><div class="tpllist">${AGENT_TEMPLATES.map(t => `<button type="button" class="tplopt" data-act="tpl-pick" data-tpl="${t.id}"><strong>${esc(t.label)}</strong><small class="goal">${esc(tplText(t.desc))}</small><small><b class="yes">מתאים לך אם:</b> ${esc(tplText(t.when))}</small><small><b class="no">עדיף תפקיד אחר אם:</b> ${esc(tplText(t.notWhen))}</small></button>`).join("")}</div>`;
+  }
+  return h;
+}
+function applyTpl(a, tplId){
+  const t = AGENT_TEMPLATES.find(x => x.id === tplId); if (!t) return;
+  lastTpl = { id:a.id, tpl:t.id, before:{ fields:Object.fromEntries(TPL_KEYS.map(k => [k, a[k] || ""])), type:a.type, templateId:a.templateId, comm:clone(a.comm) } };
+  TPL_KEYS.forEach(k => { a[k] = tplText(t.fields[k] || ""); });
+  a.type = t.type; a.templateId = t.id;
+  if (t.comm) Object.assign(a.comm, t.comm);
+  tplOpen = false; tplConfirm = null; lastCleared = null;
+  logEntry(`הכרטיס ${display(a.id)} מולא מתבנית "${t.label}"`); commit();
+}
+const FIELD_LABEL = { name:"שם", domain:"נושא", role:"מה הסוכן עושה", inputs:"פירוט מה מתקבל", outputs:"איך נראית התוצאה", noData:"כשאין מידע", constraints:"מה הסוכן לא עושה", done:"מתי הסוכן סיים", track:"מסלול" };
+
+panel.addEventListener("input", ev => {
+  const el = ev.target; const a = agentById(selectedId);
+  if (el.dataset.f && a && el.dataset.f !== "track"){
+    a[el.dataset.f] = el.value;
+    if (el.dataset.f === "name"){ const h = document.getElementById("p-name"); if (h) h.textContent = el.value || "בועה חדשה"; }
+    renderQuality(a);
+    renderMap(); save();
+  }
+});
+panel.addEventListener("change", ev => {
+  const el = ev.target; const a = agentById(selectedId);
+  if (el.dataset.add){
+    const other = el.value; if (!other) return;
+    const kind = el.dataset.add, type = kind === "fb" ? "feedback" : "pipeline";
+    const from = kind === "in" ? other : selectedId, to = kind === "in" ? selectedId : other;
+    const p = { id:nextPathId(state.paths, type), from, to, type, format:"" }; if (type === "feedback") p.maxIterations = null;
+    state.paths.push(p);
+    if (a){ if (type === "feedback") a.comm.feedback = true; else a.comm.pipeline = true; }
+    const oa = agentById(other); if (oa){ if (type === "feedback") oa.comm.feedback = true; else oa.comm.pipeline = true; }
+    logEntry(type === "feedback" ? `${display(from)} ו-${display(to)} חוזרים עכשיו לבדיקה ותיקון` : `${display(from)} מעביר עכשיו מידע ל-${display(to)}`);
+    commit(); return;
+  }
+  if (el.dataset.f && a){ if (el.dataset.f === "track"){ a.track = el.value; renderMap(); } logEntry(`עודכן "${FIELD_LABEL[el.dataset.f]}" ב-${display(a.id)}`); save(); return; }
+  if (el.id === "f-it" && a){
+    const v = clampInt(el.value, 1, 9, state.settings.maxIterations);
+    edgesFor(a.id).fb.forEach(p => { p.maxIterations = v === state.settings.maxIterations ? null : v; });
+    logEntry(`${display(a.id)}: עד ${v} סבבי תיקון`); commit(); return;
+  }
+});
+panel.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act],[data-mode]"); if (!b) return;
+  const a = agentById(selectedId);
+  if (b.dataset.mode && a){
+    const m = b.dataset.mode; a.comm[m] = !a.comm[m];
+    if (m === "parallel") a.track = a.comm.parallel ? (a.track || firstFreeTrack()) : "";
+    const names = { pipeline:"מעביר הלאה", feedback:"חוזר לבדיקה ותיקון", parallel:"עובד במקביל" };
+    logEntry(`${display(a.id)}: ${a.comm[m] ? "נוסף" : "הוסר"} אופן עבודה "${names[m]}"`); commit(); return;
+  }
+  const act = b.dataset.act;
+  if (act === "go"){ select(b.dataset.id); return; }
+  if (act === "add-first"){ document.getElementById("b-add").click(); return; }
+  if (act === "delpath"){
+    const p = state.paths.find(x => x.id === b.dataset.pid); if (!p) return;
+    state.paths = state.paths.filter(x => x !== p);
+    logEntry(p.type === "feedback" ? `בוטל סבב התיקון בין ${display(p.from)} ל-${display(p.to)}` : `${display(p.from)} כבר לא מעביר מידע ל-${display(p.to)}`);
+    commit(); return;
+  }
+  if (!a) return;
+  if (act === "tpl-open"){ tplOpen = !tplOpen; tplConfirm = null; renderPanel(); return; }
+  if (act === "tpl-pick"){
+    const t = AGENT_TEMPLATES.find(x => x.id === b.dataset.tpl); if (!t) return;
+    const LBL = { name:"שם", role:"המשימה", outputs:"התוצאה", noData:"כשאין מידע", constraints:"מה הסוכן לא עושה", done:"מתי הסוכן סיים" };
+    const clash = TPL_KEYS.filter(k => String(a[k] || "").trim() && String(a[k]).trim() !== tplText(t.fields[k] || "").trim());
+    if (clash.length){ tplConfirm = { id:a.id, tpl:t.id, labels:clash.map(k => LBL[k]) }; renderPanel(); return; }
+    applyTpl(a, t.id); return;
+  }
+  if (act === "tpl-apply"){ if (tplConfirm) applyTpl(a, tplConfirm.tpl); return; }
+  if (act === "tpl-cancel"){ tplConfirm = null; renderPanel(); return; }
+  if (act === "tpl-undo"){
+    if (lastTpl && lastTpl.id === a.id){ const B = lastTpl.before; Object.assign(a, B.fields); a.type = B.type; a.templateId = B.templateId; a.comm = B.comm;
+      lastTpl = null; logEntry(`בוטל המילוי מתבנית בכרטיס ${display(a.id)}`); commit(); }
+    return;
+  }
+  if (act === "clearfields"){
+    const has = TEXT_KEYS.some(k => String(a[k] || "").trim());
+    if (has && !pending.clear){ pending = { clear:true }; renderPanel(); armTimeout(); return; }
+    lastCleared = { id:a.id, fields:Object.fromEntries(TEXT_KEYS.map(k => [k, a[k] || ""])) };
+    TEXT_KEYS.forEach(k => { a[k] = ""; }); pending = {}; lastTpl = null;
+    logEntry(`נוקו השדות בכרטיס ${display(a.id)} כדי לנסח מחדש`); commit();
+    const r = document.getElementById("f-role"); if (r) r.focus(); return;
+  }
+  if (act === "undo-clear"){
+    if (lastCleared && lastCleared.id === a.id){ Object.assign(a, lastCleared.fields); lastCleared = null; logEntry(`הטקסט בכרטיס ${display(a.id)} הוחזר`); commit(); }
+    return;
+  }
+  if (act === "clear-fb"){ const ids = edgesFor(a.id).fb.map(p => p.id); state.paths = state.paths.filter(p => !ids.includes(p.id)); logEntry(`הוסרו חיבורי התיקון של ${display(a.id)}`); commit(); return; }
+  if (act === "dup"){
+    const c = clone(a); c.id = "a" + rnd(); c.kind = "agent";
+    c.name = /^Agent_\d+/.test(a.name) ? a.name.replace(/^Agent_\d+/, "Agent_" + nextAgentNum()) : a.name + "_Copy";
+    if (c.track) c.track = firstFreeTrack();
+    state.agents.push(c); logEntry(`שוכפל ${display(a.id)} ל-${c.name}`); selectedId = c.id; commit(); toast("הכרטיס שוכפל בלי חיבורים. הוסיפו לו חיבורים בכרטיס."); return;
+  }
+  if (act === "reset"){
+    if (!pending.reset){ pending = { reset:true }; renderPanel(); armTimeout(); return; }
+    const base = [DEFAULT_STATE, LIGHT_STATE].map(t => t.agents.find(x => x.id === a.id)).find(Boolean);
+    const src = base ? clone(base) : Object.assign(clone(BLANK), { name:a.name, kind:a.kind });
+    Object.assign(a, src, { id:a.id }); pending = {};
+    logEntry(`הכרטיס ${display(a.id)} הוחזר ${base ? "לגרסה המקורית" : "לכרטיס ריק"}`); commit(); return;
+  }
+  if (act === "del"){
+    if (!pending.del){ pending = { del:true }; renderPanel(); armTimeout(); return; }
+    const nm = display(a.id);
+    state.paths = state.paths.filter(p => p.from !== a.id && p.to !== a.id);
+    state.agents = state.agents.filter(x => x.id !== a.id); pending = {};
+    logEntry(`נמחקה הבועה ${nm} וכל החיבורים שלה`);
+    selectedId = state.agents[0] ? state.agents[0].id : null; commit(); return;
+  }
+});
+let pendTimer = null;
+function armTimeout(){ clearTimeout(pendTimer); pendTimer = setTimeout(() => { if (pending.reset || pending.del || pending.clear){ pending = {}; renderPanel(); } }, 4000); }
+function firstFreeTrack(){
+  const used = new Set(state.agents.map(a => a.track).filter(Boolean));
+  for (let i = 0; i < state.settings.parallelTracks; i++){ const t = String.fromCharCode(65 + i); if (!used.has(t)) return t; }
+  return "A";
+}
+function commit(){ renderMap(); renderPanel(); renderDefaults(); save(); }
+
+/* ---------- connection health (quiet check) ---------- */
+function checkHealth(){
+  const H = [];
+  const live = state.paths.filter(p => exists(p.from) && exists(p.to));
+  state.paths.forEach(p => { if (!exists(p.from) || !exists(p.to)) {
+    const missEnd = !exists(p.from) ? "from" : "to";
+    H.push({ kind:"broken", pid:p.id, id:exists(p.from) ? p.from : (exists(p.to) ? p.to : null), missEnd,
+      text:`חיבור שבור: ${display(p.from)} ← ${display(p.to)}. הוא מפנה לבועה שכבר לא קיימת.` }); } });
+  if (!state.agents.length) return H;
+  const L = computeLayout();
+  state.agents.forEach(a => {
+    if (isOrch(a)){ if (!live.some(p => p.from === a.id || p.to === a.id)) H.push({ kind:"orch", id:a.id, text:"מנהל העבודה לא מחובר לאף סוכן." }); return; }
+    const inc = live.some(p => p.type === "pipeline" && p.to === a.id), out = live.some(p => p.type === "pipeline" && p.from === a.id);
+    if (!inc) H.push({ kind:"no-in", id:a.id, text:`${display(a.id)} לא מקבל מידע מאף אחד.` });
+    else if (L.loose.includes(a.id)) H.push({ kind:"unreached", id:a.id, text:`${display(a.id)} מקבל מידע, אבל הוא לא מגיע אליו מהכניסה.` });
+    if (!out) H.push({ kind:"no-out", id:a.id, text:`${display(a.id)} לא מעביר את התוצאה לאף אחד.` });
+  });
+  if (!live.some(p => p.from === "IN")) H.push({ kind:"in-alone", id:"IN", text:"הכניסה לא מחוברת לאף סוכן." });
+  if (!live.some(p => p.to === "OUT")) H.push({ kind:"out-alone", id:"OUT", text:"שום סוכן לא מעביר את התוצאה הסופית." });
+  return H;
+}
+function fixOptions(exclude, allowIn, allowOut){
+  const ids = [...(allowIn ? ["IN"] : []), ...state.agents.map(a => a.id), ...(allowOut ? ["OUT"] : [])].filter(x => x !== exclude);
+  return ids.map(x => `<option value="${esc(x)}">${esc(display(x))}</option>`).join("");
+}
+let healthOpen = false;
+function renderHealth(H){
+  const btn = document.getElementById("health"), list = document.getElementById("health-list");
+  if (!btn) return;
+  if (!H.length){ btn.className = "health ok"; btn.textContent = state.agents.length ? "✓ החיבורים תקינים" : "העץ ריק"; btn.setAttribute("aria-expanded", "false"); btn.disabled = true; list.hidden = true; return; }
+  btn.disabled = false; btn.className = "health warn";
+  btn.textContent = `⚠ ${H.length === 1 ? "דבר אחד לבדוק" : H.length + " דברים לבדוק"} ${healthOpen ? "▴" : "▾"}`;
+  btn.setAttribute("aria-expanded", String(healthOpen)); list.hidden = !healthOpen;
+  if (!healthOpen) return;
+  list.innerHTML = H.map((h, i) => {
+    let fix = "";
+    if (h.kind === "broken") fix = `<select data-fix="broken" data-pid="${esc(h.pid)}" data-end="${h.missEnd}" aria-label="החלפת הבועה החסרה"><option value="">לחבר במקומה ל…</option>${fixOptions(h.id, h.missEnd === "from", h.missEnd === "to")}</select><button type="button" class="btn sm" data-fix="clear" data-pid="${esc(h.pid)}">ניקוי החיבור</button>`;
+    else if (h.kind === "no-in" || h.kind === "out-alone") fix = `<select data-fix="${h.kind === "no-in" ? "from" : "to-out"}" data-id="${esc(h.id)}" aria-label="ממי לחבר"><option value="">לחבר מ…</option>${fixOptions(h.id, h.kind === "no-in", false)}</select>`;
+    else if (h.kind === "no-out" || h.kind === "in-alone") fix = `<select data-fix="${h.kind === "no-out" ? "to" : "from-in"}" data-id="${esc(h.id)}" aria-label="למי לחבר"><option value="">לחבר אל…</option>${fixOptions(h.id, false, h.kind === "no-out")}</select>`;
+    if (h.id && agentById(h.id)) fix += `<button type="button" class="linkbtn" data-fix="open" data-id="${esc(h.id)}">פתיחת הכרטיס</button>`;
+    return `<div class="hrow"><span>${esc(h.text)}</span><span class="hfix">${fix}</span></div>`;
+  }).join("");
+}
+document.getElementById("health").addEventListener("click", () => { healthOpen = !healthOpen; renderHealth(checkHealth()); });
+document.getElementById("health-list").addEventListener("change", ev => {
+  const el = ev.target; if (!el.dataset.fix || !el.value) return;
+  const v = el.value, k = el.dataset.fix;
+  const add = (from, to) => { state.paths.push({ id:nextPathId(state.paths, "pipeline"), from, to, type:"pipeline", format:"" });
+    const fa = agentById(from), ta = agentById(to); if (fa) fa.comm.pipeline = true; if (ta) ta.comm.pipeline = true;
+    logEntry(`${display(from)} מעביר עכשיו מידע ל-${display(to)} (תיקון חיבור)`); };
+  if (k === "broken"){ const p = state.paths.find(x => x.id === el.dataset.pid); if (p){ p[el.dataset.end] = v; logEntry(`חיבור שבור תוקן: ${display(p.from)} ← ${display(p.to)}`); } }
+  else if (k === "from") add(v, el.dataset.id);
+  else if (k === "to") add(el.dataset.id, v);
+  else if (k === "to-out") add(v, "OUT");
+  else if (k === "from-in") add("IN", v);
+  commit(); toast("החיבור תוקן.");
+});
+document.getElementById("health-list").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-fix]"); if (!b) return;
+  if (b.dataset.fix === "clear"){ state.paths = state.paths.filter(p => p.id !== b.dataset.pid); logEntry("נוקה חיבור שבור"); commit(); toast("החיבור השבור נוקה."); }
+  else if (b.dataset.fix === "open") select(b.dataset.id);
+});
+
+/* ---------- header ---------- */
+function renderDefaults(){
+  const it = state.settings.maxIterations, par = state.settings.parallelTracks;
+  document.getElementById("d-it").textContent = it; document.getElementById("s-it").textContent = it;
+  document.getElementById("d-par").textContent = par; document.getElementById("s-par").textContent = par;
+  document.querySelectorAll(".lg-it").forEach(x => x.textContent = it);
+}
+document.getElementById("b-defs").addEventListener("click", ev => {
+  const s = document.getElementById("steppers"); s.hidden = !s.hidden; ev.currentTarget.setAttribute("aria-expanded", String(!s.hidden));
+  ev.currentTarget.textContent = s.hidden ? "שינוי" : "סגירה";
+});
+document.getElementById("steppers").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-set]"); if (!b) return;
+  const k = b.dataset.set, lim = k === "parallelTracks" ? [1, 6] : [1, 9];
+  const v = Math.min(lim[1], Math.max(lim[0], state.settings[k] + (+b.dataset.d)));
+  if (v === state.settings[k]) return;
+  state.settings[k] = v;
+  logEntry(k === "parallelTracks" ? `ברירת המחדל: ${v} מסלולים במקביל` : `ברירת המחדל: עד ${v} סבבי תיקון`);
+  commit();
+});
+document.getElementById("b-add").addEventListener("click", () => {
+  const a = Object.assign(clone(BLANK), { id:"a" + rnd(), kind:"agent", name:"" });
+  state.agents.push(a); selectedId = a.id; logEntry("נוספה בועה חדשה"); commit();
+  const f = document.getElementById("f-name"); if (f){ f.focus(); f.select(); }
+  toast("נוספה בועה. תנו לה שם, כתבו מה היא עושה וחברו אותה.");
+});
+
+/* ---------- summary, backup, advanced ---------- */
+function exportObj(){ const cp = projects[currentId] || {}; return { format:"agent-tree-studio", version:1, cardSchema:CARD_SCHEMA_VERSION, agentTemplates:AGENT_TEMPLATES, exported:TODAY(), project:{ name:cp.name || "", description:cp.description || "" }, settings:state.settings, agents:state.agents, paths:state.paths, log:state.log }; }
+function modesText(a){
+  return [a.comm.pipeline && "מעביר הלאה", a.comm.feedback && "חוזר לבדיקה ותיקון", a.comm.parallel && ("עובד במקביל" + (a.track ? ` (מסלול ${heTrack(a.track)})` : ""))].filter(Boolean).join(", ") || "לא נבחר";
+}
+function flowRows(){
+  const L = computeLayout();
+  const rows = L.rows.slice(1, L.outRow).map(r => r.filter(id => agentById(id)));
+  return { rows: rows.filter(r => r.length), loose: L.loose };
+}
+function brief(){
+  const cp = projects[currentId] || {};
+  const F = flowRows(), orch = state.agents.filter(isOrch);
+  const L = [`תדריך מלא לפרויקט: ${cp.name || "ללא שם"}`, `מטרה: ${cp.description || "(לא הוגדרה)"}`,
+    `ברירות מחדל: עד ${state.settings.maxIterations} סבבי תיקון | ${state.settings.parallelTracks} מסלולים במקביל`, `תאריך: ${TODAY()}`, ""];
+  if (!state.agents.length){ L.push("העץ עדיין ריק."); return L.join("\n"); }
+  L.push("סדר העבודה:");
+  L.push(["כניסה", ...F.rows.map(r => r.length > 1 ? "[במקביל: " + r.map(display).join(" + ") + "]" : display(r[0])), "תוצאה"].join(" ← "));
+  if (orch.length) L.push(`${orch.map(a => display(a.id)).join(", ")} מפקח על כל התהליך ומכריע כשסבב תיקון נתקע.`);
+  L.push("", "כרטיסי הסוכנים:");
+  const card = (a, head) => {
+    const e = edgesFor(a.id);
+    L.push("", head);
+    if (a.domain) L.push(`  נושא: ${a.domain}`);
+    L.push(`  מה הסוכן עושה: ${a.role || "(עוד לא נכתב)"}`);
+    if (!isOrch(a) || e.inc.length) L.push(`  מקבל מידע מ: ${e.inc.map(p => display(p.from)).join(", ") || "אף אחד"}`);
+    if (a.inputs) L.push(`  פירוט מה מתקבל: ${a.inputs.replace(/\n/g, " · ")}`);
+    L.push(`  איך נראית התוצאה שהוא מעביר הלאה: ${a.outputs ? a.outputs.replace(/\n/g, " · ") : "(עוד לא נכתב)"}`);
+    if (a.noData) L.push(`  כשאין מידע: ${a.noData}`);
+    if (!isOrch(a) || e.out.length) L.push(`  מעביר את התוצאה ל: ${e.out.map(p => display(p.to)).join(", ") || "אף אחד"}`);
+    if (e.fb.length) L.push(`  חוזר לבדיקה ותיקון עם: ${e.fb.map(p => display(p.from === a.id ? p.to : p.from) + ` (עד ${effIt(p)} סבבים)`).join(", ")}`);
+    if (a.comm.parallel && a.track) L.push(`  עובד במקביל: מסלול ${heTrack(a.track)}`);
+    if (a.constraints) L.push(`  מה הסוכן לא עושה: ${a.constraints}`);
+    if (a.done) L.push(`  מתי הסוכן סיים: ${a.done}`);
+  };
+  orch.forEach(a => card(a, `■ מנהל העבודה · ${a.name || "ללא שם"}`));
+  F.rows.forEach((r, i) => r.forEach(id => card(agentById(id), `■ שלב ${i + 1}${r.length > 1 ? " (במקביל)" : ""} · ${display(id)}`)));
+  F.loose.forEach(id => card(agentById(id), `■ לא מחובר לזרימה · ${display(id)}`));
+  const H = checkHealth();
+  if (H.length){ L.push("", "דברים שעוד צריך לסדר בחיבורים:"); H.forEach(h => L.push("  - " + h.text)); }
+  return L.join("\n");
+}
+const summary = brief;
+function mermaid(){
+  const q = s => String(s).replace(/"/g, "'").replace(/\n/g, " ");
+  const L = ["flowchart TD", '    IN(["כניסה: הבקשה והחומרים"])', '    OUT(["תוצאה: התוצר הסופי"])'];
+  state.agents.forEach(a => { const lbl = (isOrch(a) ? "מנהל העבודה<br/>" : "") + q(a.name) + (a.domain && !isOrch(a) ? "<br/>" + q(a.domain) : "") + (a.track ? "<br/>מסלול " + heTrack(a.track) : "");
+    L.push(isOrch(a) ? `    ${a.id}{{"${lbl}"}}` : `    ${a.id}["${lbl}"]`); });
+  L.push("", "    %% מעביר הלאה");
+  state.paths.filter(p => p.type === "pipeline" && exists(p.from) && exists(p.to)).forEach(p => L.push(`    ${p.from} --> ${p.to}`));
+  L.push("", "    %% חוזר לבדיקה ותיקון");
+  state.paths.filter(p => p.type === "feedback" && exists(p.from) && exists(p.to)).forEach(p => L.push(`    ${p.from} <-.->|עד ${effIt(p)}| ${p.to}`));
+  return L.join("\n");
+}
+function markdown(){
+  return `# ${(projects[currentId] || {}).name || "עץ סוכנים"} · ${TODAY()}\n\n\`\`\`mermaid\n${mermaid()}\n\`\`\`\n\n\`\`\`\n${summary()}\n\`\`\``;
+}
+const mSave = document.getElementById("m-save"), xOut = document.getElementById("x-out");
+let advMode = "json";
+function fillAdv(){
+  xOut.value = advMode === "json" ? JSON.stringify(exportObj(), null, 2) : markdown();
+  document.getElementById("t-json").setAttribute("aria-selected", advMode === "json");
+  document.getElementById("t-md").setAttribute("aria-selected", advMode === "md");
+}
+document.getElementById("b-save").addEventListener("click", () => {
+  document.getElementById("loadbox").hidden = true; document.getElementById("fallbox").hidden = true;
+  fillAdv(); mSave.hidden = false; document.getElementById("s-summary").focus();
+});
+document.getElementById("t-json").addEventListener("click", () => { advMode = "json"; fillAdv(); });
+document.getElementById("t-md").addEventListener("click", () => { advMode = "md"; fillAdv(); });
+function copyText(text, okMsg){
+  const fb = () => { const box = document.getElementById("fallbox"), ta = document.getElementById("fall"); ta.value = text; box.hidden = false; ta.focus(); ta.select(); };
+  document.getElementById("fallbox").hidden = true;
+  try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fb); } catch(e){ fb(); }
+}
+document.getElementById("s-summary").addEventListener("click", () => copyText(brief(), "התדריך המלא הועתק. אפשר להדביק אותו בשיחה או במסמך."));
+document.getElementById("b-brief").addEventListener("click", () => { mSave.hidden = false; document.getElementById("loadbox").hidden = true; fillAdv(); copyText(brief(), "התדריך המלא הועתק. אפשר להדביק אותו בשיחה או במסמך."); });
+document.getElementById("s-backup").addEventListener("click", () => { copyText(JSON.stringify(exportObj()), "הגיבוי הועתק. הדביקו אותו בקובץ, בפתק או בשיחה."); logEntry("הועתק גיבוי"); save(); });
+document.getElementById("x-copy").addEventListener("click", () => copyText(xOut.value, "הועתק."));
+document.getElementById("s-load").addEventListener("click", () => { const b = document.getElementById("loadbox"); b.hidden = false; document.getElementById("i-err").textContent = ""; document.getElementById("i-in").focus(); });
+
+const iIn = document.getElementById("i-in"), iErr = document.getElementById("i-err");
+document.getElementById("i-file").addEventListener("change", ev => {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { iIn.value = String(r.result || ""); iErr.textContent = ""; }; r.onerror = () => { iErr.textContent = "לא הצלחתי לקרוא את הקובץ. נסו להדביק את התוכן ידנית."; }; r.readAsText(f);
+});
+let pendingImport = null, undoTree = null;
+const iOk = document.getElementById("i-ok");
+function parseBackup(raw){
+  const txt = String(raw || "").trim();
+  if (!txt) return { err:"אין מה לטעון. הדביקו את הטקסט מ'העתק גיבוי' או בחרו קובץ גיבוי." };
+  const i = txt.indexOf("{"), j = txt.lastIndexOf("}");
+  if (i < 0 || j <= i) return { err: /תדריך|מה הסוכן עושה|סדר העבודה/.test(txt) ? "זה תדריך או סיכום, לא גיבוי. כדי לטעון צריך את הטקסט שמתקבל מ'העתק גיבוי'." : "זה לא נראה כמו גיבוי מהכלי הזה. כדי לטעון צריך את הטקסט שמתקבל מ'העתק גיבוי'." };
+  let obj;
+  try { obj = JSON.parse(txt.slice(i, j + 1)); } catch(e){ return { err:"הגיבוי נקטע או השתנה באמצע, ולכן אי אפשר לקרוא אותו. העתיקו אותו שוב במלואו, מהתו הראשון ועד האחרון." }; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { err:"זה לא נראה כמו גיבוי מהכלי הזה." };
+  if (obj.format && obj.format !== "agent-tree-studio") return { err:"זה גיבוי של כלי אחר, ולכן אי אפשר לטעון אותו כאן." };
+  if (!Array.isArray(obj.agents) || !Array.isArray(obj.paths)) return { err:"הגיבוי חסר: לא נמצאו בו הבועות והחיבורים. העתיקו אותו שוב במלואו." };
+  const skippedAgents = obj.agents.filter(a => !a || typeof a !== "object").length;
+  let t; try { t = normalize(obj); } catch(e){ t = null; }
+  if (!t) return { err:"הגיבוי פגום ואי אפשר לקרוא אותו. שום דבר לא השתנה." };
+  const skipped = t.dropped + skippedAgents; delete t.dropped;
+  const ids = new Set(["IN", "OUT", ...t.agents.map(a => a.id)]);
+  const broken = t.paths.filter(p => !ids.has(p.from) || !ids.has(p.to)).length;
+  return { tree:t, skipped, broken, name:(obj.project && typeof obj.project.name === "string") ? obj.project.name : "" };
+}
+document.getElementById("i-go").addEventListener("click", () => {
+  iErr.textContent = ""; iOk.hidden = true; pendingImport = null;
+  const r = parseBackup(iIn.value);
+  if (r.err){ iErr.textContent = r.err + " הפרויקטים שלך לא השתנו."; return; }
+  pendingImport = r.tree;
+  const extra = [r.broken ? (r.broken === 1 ? "חיבור אחד בו מפנה לבועה שלא קיימת. הוא יופיע בבדיקת החיבורים ואפשר יהיה לתקן אותו." : `${r.broken} חיבורים בו מפנים לבועה שלא קיימת. הם יופיעו בבדיקת החיבורים ואפשר יהיה לתקן אותם.`) : "", r.skipped ? (r.skipped === 1 ? "פריט פגום אחד בו ידולג." : `${r.skipped} פריטים פגומים בו ידולגו.`) : ""].filter(Boolean).join(" ");
+  iOk.innerHTML = `<span><strong>הגיבוי תקין${r.name ? ` (${esc(r.name)})` : ""}:</strong> ${r.tree.agents.length} בועות ו-${r.tree.paths.length} חיבורים. ${esc(extra)}</span>
+    <span>הטעינה תחליף את העץ של הפרויקט "${esc((projects[currentId] || {}).name || "")}" בלבד.</span>
+    <span class="row2"><button type="button" class="btn primary sm" id="i-confirm">החלפת העץ בגיבוי</button><button type="button" class="btn sm" id="i-cancel">ביטול</button></span>`;
+  iOk.hidden = false;
+});
+iOk.addEventListener("click", ev => {
+  if (ev.target.id === "i-cancel"){ pendingImport = null; iOk.hidden = true; return; }
+  if (ev.target.id === "i-undo"){
+    if (!undoTree) return; setTree(undoTree); undoTree = null;
+    selectedId = ((state.agents.find(a => a.kind === "orchestrator") || state.agents[0]) || {}).id || null;
+    logEntry("הטעינה בוטלה והעץ הקודם חזר"); commit(); iOk.innerHTML = "<span>העץ הקודם חזר.</span>"; return;
+  }
+  if (ev.target.id !== "i-confirm" || !pendingImport) return;
+  undoTree = clone(state);
+  setTree(pendingImport); pendingImport = null; logEntry(`נטען גיבוי (${state.agents.length} בועות)`);
+  selectedId = ((state.agents.find(a => a.kind === "orchestrator") || state.agents[0]) || {}).id || null;
+  commit(); iIn.value = "";
+  iOk.innerHTML = `<span><strong>הגיבוי נטען.</strong> טעיתם? אפשר להחזיר את העץ שהיה קודם.</span><span class="row2"><button type="button" class="btn sm" id="i-undo">החזרת העץ הקודם</button></span>`;
+});
+let resetAllArmed = false, resetAllTimer = null;
+const bReset = document.getElementById("b-resetall");
+bReset.addEventListener("click", () => {
+  if (!resetAllArmed){ resetAllArmed = true; bReset.textContent = "בטוח? כל השינויים יימחקו. לחצו שוב"; bReset.classList.add("confirm");
+    clearTimeout(resetAllTimer); resetAllTimer = setTimeout(disarmReset, 5000); return; }
+  disarmReset(); const keepLog = state.log;
+  const tk = (projects[currentId] || {}).template || "full"; setTree(Object.assign(clone(TEMPLATES[tk] || DEFAULT_STATE), { log:keepLog })); selectedId = null; logEntry("הפרויקט התחיל מחדש מ" + TEMPLATE_NAME[tk]);
+  selectedId = (state.agents[0] || {}).id || null; commit(); fillAdv(); toast("הפרויקט התחיל מחדש מהתבנית שלו.");
+});
+function disarmReset(){ resetAllArmed = false; bReset.textContent = "התחלת הפרויקט הזה מחדש מהתבנית שלו"; bReset.classList.remove("confirm"); }
+
+/* ---------- modals, log, toast ---------- */
+document.querySelectorAll(".overlay").forEach(o => {
+  o.addEventListener("click", ev => { if (ev.target === o || ev.target.closest("[data-close]")) o.hidden = true; });
+});
+document.addEventListener("keydown", ev => { if (ev.key === "Escape") document.querySelectorAll(".overlay").forEach(o => o.hidden = true); });
+function renderLog(){
+  const ol = document.getElementById("log");
+  ol.innerHTML = state.log.slice().reverse().slice(0, 30).map(l => `<li><span>${esc(l.t)}</span>${esc(l.text)}</li>`).join("");
+}
+let toastTimer = null;
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3400); }
+
+/* ---------- projects layer ---------- */
+const PJ_KEY = "agent-tree-projects-v1";
+const nowIso = () => new Date().toISOString();
+const newPid = () => "p" + Date.now().toString(36) + rnd();
+let projects = {};          // id -> {id,name,description,createdAt,updatedAt,cloudSeen,tree}
+let currentId = null;
+let backend = "local";      // "local" | "cloud"
+let cloudCol = null, cloudErr = false, localOk = true, pendingCloud = false, lastSavedAt = null;
+let dl = null;              // downloads namespace or null
+const writing = {}, dirty = {};
+let pushTimer = null;
+
+function serialize(p){ return { name:p.name, description:p.description, template:p.template || "full", createdAt:p.createdAt, updatedAt:p.updatedAt,
+  tree:{ version:1, settings:p.tree.settings, agents:p.tree.agents, paths:p.tree.paths, log:p.tree.log } }; }
+function normProject(o, id){
+  if (!o || typeof o !== "object") return null;
+  const t = normalize(o.tree); if (!t) return null; delete t.dropped;
+  return { id, name:str(o.name).trim() || "פרויקט ללא שם", description:str(o.description), template:(TEMPLATES[o.template] ? o.template : "full"), createdAt:str(o.createdAt) || nowIso(),
+    updatedAt:str(o.updatedAt) || nowIso(), cloudSeen:!!o.cloudSeen, tree:t };
+}
+function writeLocal(){
+  try {
+    const out = {}; Object.values(projects).forEach(p => { out[p.id] = Object.assign(serialize(p), { cloudSeen:!!p.cloudSeen }); });
+    localStorage.setItem(PJ_KEY, JSON.stringify({ projects:out })); localOk = true;
+  } catch(e){ localOk = false; }
+}
+function initLocal(){
+  let lp = null;
+  try { const raw = localStorage.getItem(PJ_KEY); if (raw){ const o = JSON.parse(raw); if (o && o.projects && typeof o.projects === "object") lp = o.projects; } } catch(e){}
+  if (lp){ Object.keys(lp).forEach(id => { const p = normProject(lp[id], id); if (p) projects[id] = p; }); return; }
+  // carry over the single tree edited before projects existed
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){ const t = normalize(JSON.parse(raw)); if (t){ delete t.dropped; const id = newPid();
+      projects[id] = { id, name:"הפרויקט הראשון שלי", description:"העץ שערכת לפני שנוספו פרויקטים", createdAt:nowIso(), updatedAt:nowIso(), cloudSeen:false, tree:t };
+      writeLocal(); } }
+  } catch(e){}
+}
+function withTimeout(pr, ms){ return Promise.race([pr, new Promise((_, rej) => setTimeout(() => rej({ code:"timeout" }), ms))]); }
+async function initCloud(){
+  const sync = document.getElementById("home-sync");
+  if (!window.claude || typeof window.claude.use !== "function"){
+    // Standalone mode (e.g. GitHub Pages): save backups with a regular browser download.
+    dl = { save: ({ filename, data }) => new Promise(res => {
+      const url = URL.createObjectURL(new Blob([data], { type:"application/json" }));
+      const a = Object.assign(document.createElement("a"), { href:url, download:filename });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000); res();
+    }) };
+    renderHomeSync(); return;
+  }
+  sync.textContent = "טוען את הפרויקטים מהחשבון שלך…";
+  claude.use("downloads").then(d => { dl = d; }).catch(() => {});
+  try {
+    const [d, u] = await withTimeout(Promise.all([claude.use("db"), claude.use("user")]), 12000);
+    if (!d || !u){ renderHomeSync(); return; }
+    const uid = await u.id(); if (!uid){ renderHomeSync(); return; }
+    const col = d.collection("data/users/" + uid);
+    const snap = await withTimeout(col.get(), 10000);
+    const cloud = {};
+    snap.docs.forEach(doc => { if (!doc.exists || !/^p[a-z0-9]+$/.test(doc.id)) return; const p = normProject(doc.data(), doc.id); if (p){ p.cloudSeen = true; cloud[doc.id] = p; } });
+    const toUpload = [];
+    new Set([...Object.keys(cloud), ...Object.keys(projects)]).forEach(id => {
+      const c = cloud[id], l = projects[id];
+      if (c && (!l || c.updatedAt >= l.updatedAt)) projects[id] = c;
+      else if (l && !c && l.cloudSeen) delete projects[id];          // deleted on another device
+      else if (l) toUpload.push(id);
+    });
+    cloudCol = col; backend = "cloud"; writeLocal();
+    for (const id of toUpload) await pushCloud(id);
+    if (currentId && !projects[currentId]) showHome();
+    else if (currentId && studioVisible()) { state = projects[currentId].tree; renderStudio(); }
+    else renderHome();
+  } catch(e){ backend = "local"; }
+  renderHomeSync(); renderSaved();
+}
+async function pushCloud(id){
+  if (backend !== "cloud" || !cloudCol) return;
+  if (writing[id]){ dirty[id] = true; return; }
+  writing[id] = true;
+  try {
+    do { dirty[id] = false; const p = projects[id]; if (!p) break;
+      await cloudCol.doc(id).set(serialize(p)); p.cloudSeen = true; } while (dirty[id]);
+    cloudErr = false; lastSavedAt = new Date();
+  } catch(e){ cloudErr = true; }
+  finally { writing[id] = false; pendingCloud = Object.values(writing).some(Boolean); writeLocal(); renderSaved(); }
+}
+function touchProject(){
+  const p = projects[currentId]; if (!p) return;
+  p.updatedAt = nowIso(); p.tree = state;
+  writeLocal(); if (backend === "local") lastSavedAt = new Date();
+  if (backend === "cloud"){ pendingCloud = true; clearTimeout(pushTimer); const id = currentId; pushTimer = setTimeout(() => pushCloud(id), 900); }
+  renderSaved();
+}
+function setTree(t){ state = t; if (projects[currentId]) projects[currentId].tree = t; }
+function renderSaved(){
+  const el = document.getElementById("saved"), t = document.getElementById("saved-t"); if (!el) return;
+  const hh = lastSavedAt ? " · " + lastSavedAt.toLocaleTimeString("he-IL", { hour:"2-digit", minute:"2-digit" }) : "";
+  let bad = false, txt;
+  if (backend === "cloud"){
+    if (pendingCloud) txt = "שומר…";
+    else if (cloudErr){ bad = true; txt = "השמירה בחשבון נכשלה. השינויים שמורים בינתיים בדפדפן הזה."; }
+    else txt = "נשמר אוטומטית בחשבון שלך" + hh;
+  } else if (!localOk){ bad = true; txt = "לא ניתן לשמור כאן. השתמשו ב'שמירה וגיבוי'."; }
+  else txt = "נשמר אוטומטית בדפדפן הזה" + hh;
+  el.classList.toggle("bad", bad); t.textContent = txt;
+}
+function renderHomeSync(){
+  const s = document.getElementById("home-sync");
+  s.textContent = backend === "cloud" ? "הפרויקטים נשמרים בחשבון שלך, ואפשר לפתוח אותם גם ממכשיר אחר." :
+    "הפרויקטים נשמרים בדפדפן הזה בלבד. כדי לא לאבד אותם, הורידו או העתיקו גיבוי מתוך כל פרויקט.";
+}
+
+/* ---------- views ---------- */
+const homeEl = document.getElementById("home"), studioEl = document.getElementById("studio");
+const studioVisible = () => !studioEl.hidden;
+function showHome(){
+  currentId = null; studioEl.hidden = true; homeEl.hidden = false; renderHome();
+  if (location.hash && location.hash !== "#projects"){ try { history.replaceState(null, "", "#projects"); } catch(e){} }
+}
+function openProject(id){
+  const p = projects[id]; if (!p){ showHome(); return; }
+  if (currentId !== id){
+    currentId = id; state = p.tree;
+    selectedId = (state.agents.find(a => a.kind === "orchestrator") || state.agents[0] || {}).id || null;
+    pending = {};
+  }
+  homeEl.hidden = true; studioEl.hidden = false;
+  renderStudio(); window.scrollTo(0, 0);
+  if (location.hash !== "#" + id){ try { location.hash = id; } catch(e){} }
+}
+function renderStudio(){
+  const p = projects[currentId]; if (!p) return;
+  document.getElementById("pj-name").textContent = p.name;
+  document.getElementById("pj-desc").textContent = p.description || "";
+  document.title = p.name + " · סטודיו עץ סוכנים";
+  renderDefaults(); renderMap(); renderPanel(); renderLog(); renderSaved();
+}
+function route(){
+  const h = location.hash.slice(1);
+  if (h && projects[h]) openProject(h); else if (currentId) showHome();
+}
+window.addEventListener("hashchange", route);
+document.getElementById("b-home").addEventListener("click", () => { document.title = "סטודיו עץ סוכנים"; showHome(); });
+
+function fmtDate(iso){ try { return new Date(iso).toLocaleDateString("he-IL", { day:"numeric", month:"numeric", year:"numeric" }); } catch(e){ return ""; } }
+let pdelArmed = null, pdelTimer = null;
+function renderHome(){
+  const grid = document.getElementById("pgrid");
+  const list = Object.values(projects).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  if (!list.length){
+    grid.innerHTML = `<div class="pempty"><strong>עוד אין פרויקטים</strong><span>צרו פרויקט ראשון ובחרו תבנית: מלאה, קלה או עץ ריק. אפשר לשנות הכול אחר כך.</span><button class="linkbtn" data-help>איך זה עובד?</button><button class="btn primary" data-new>+ פרויקט חדש</button></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `<article class="pcard">
+      <button class="popen" data-open="${esc(p.id)}">
+        <h3>${esc(p.name)}</h3>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ""}
+        <span class="go-hint">פתיחת עץ הסוכנים ←</span>
+      </button>
+      <div class="pfoot"><span class="meta">עודכן ${esc(fmtDate(p.updatedAt))} · ${p.tree.agents.length} סוכנים</span>
+        <button class="btn sm ${pdelArmed === p.id ? "confirm" : "danger"}" data-pdel="${esc(p.id)}">${pdelArmed === p.id ? "בטוח? לחצו שוב" : "מחיקה"}</button></div>
+    </article>`).join("");
+}
+document.getElementById("pgrid").addEventListener("click", ev => {
+  const o = ev.target.closest("[data-open]"); if (o){ openProject(o.dataset.open); return; }
+  if (ev.target.closest("[data-new]")){ openProjModal("new"); return; }
+  const d = ev.target.closest("[data-pdel]"); if (!d) return;
+  const id = d.dataset.pdel;
+  if (pdelArmed !== id){ pdelArmed = id; renderHome(); clearTimeout(pdelTimer); pdelTimer = setTimeout(() => { pdelArmed = null; renderHome(); }, 4000); return; }
+  const name = projects[id] ? projects[id].name : "";
+  delete projects[id]; pdelArmed = null; writeLocal();
+  if (backend === "cloud" && cloudCol) cloudCol.doc(id).delete().catch(() => { cloudErr = true; });
+  renderHome(); toast(`הפרויקט "${name}" נמחק.`);
+});
+
+/* ---------- new / edit project ---------- */
+const mProj = document.getElementById("m-proj"), npForm = document.getElementById("np-form");
+let projMode = "new";
+function baseVal(){ const r = npForm.querySelector('input[name="np-base"]:checked'); return r ? r.value : "full"; }
+function syncBase(){
+  const v = baseVal();
+  document.getElementById("np-copy").hidden = v !== "copy";
+  document.getElementById("np-backup").hidden = v !== "backup";
+}
+function openProjModal(mode){
+  projMode = mode;
+  const p = mode === "edit" ? projects[currentId] : null;
+  document.getElementById("mp-t").textContent = p ? "פרטי הפרויקט" : "פרויקט חדש";
+  document.getElementById("np-go").textContent = p ? "שמירה" : "יצירה ופתיחה";
+  document.getElementById("np-name").value = p ? p.name : "";
+  document.getElementById("np-desc").value = p ? p.description : "";
+  document.getElementById("np-basebox").hidden = !!p;
+  document.getElementById("np-err").textContent = "";
+  const list = Object.values(projects).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  document.getElementById("np-copy").innerHTML = list.map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");
+  const copyRow = document.getElementById("np-copy-row"); copyRow.hidden = !list.length;
+  npForm.querySelector('input[value="full"]').checked = true;
+  document.getElementById("np-backup-tx").value = "";
+  syncBase(); mProj.hidden = false; document.getElementById("np-name").focus();
+}
+npForm.addEventListener("change", ev => { if (ev.target.name === "np-base") syncBase(); });
+document.getElementById("np-file").addEventListener("change", ev => {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { document.getElementById("np-backup-tx").value = String(r.result || ""); }; r.readAsText(f);
+});
+document.getElementById("b-newproj").addEventListener("click", () => openProjModal("new"));
+document.getElementById("b-pj-edit").addEventListener("click", () => openProjModal("edit"));
+npForm.addEventListener("submit", ev => {
+  ev.preventDefault();
+  const err = document.getElementById("np-err");
+  const name = document.getElementById("np-name").value.trim(), desc = document.getElementById("np-desc").value.trim();
+  if (!name){ err.textContent = "תנו לפרויקט שם כדי להמשיך."; document.getElementById("np-name").focus(); return; }
+  if (projMode === "edit"){
+    const p = projects[currentId]; if (!p) return;
+    p.name = name; p.description = desc; logEntry("עודכנו פרטי הפרויקט"); touchProject(); renderStudio(); mProj.hidden = true; return;
+  }
+  let tree, note;
+  const base = baseVal();
+  if (base === "copy"){
+    const src = projects[document.getElementById("np-copy").value];
+    if (!src){ err.textContent = "בחרו פרויקט לשכפול."; return; }
+    tree = clone(src.tree); tree.log = [{ t:TODAY(), text:`נוצר כעותק של "${src.name}"` }];
+  } else if (base === "backup"){
+    const r = parseBackup(document.getElementById("np-backup-tx").value);
+    if (r.err){ err.textContent = r.err + " שום פרויקט לא נוצר או השתנה."; return; }
+    if (r.broken) note = r.broken === 1 ? "חיבור אחד מפנה לבועה שלא קיימת. אפשר לתקן אותו בבדיקת החיבורים." : `${r.broken} חיבורים מפנים לבועה שלא קיימת. אפשר לתקן אותם בבדיקת החיבורים.`;
+    tree = r.tree; tree.log = (tree.log || []).concat([{ t:TODAY(), text:"נוצר מגיבוי" }]);
+  } else {
+    tree = clone(TEMPLATES[base] || DEFAULT_STATE); tree.log = [{ t:TODAY(), text:"נוצר מ" + TEMPLATE_NAME[base] }];
+  }
+  const id = newPid();
+  projects[id] = { id, name, description:desc, template: TEMPLATES[base] ? base : (base === "copy" ? ((projects[document.getElementById("np-copy").value] || {}).template || "full") : "full"), createdAt:nowIso(), updatedAt:nowIso(), cloudSeen:false, tree };
+  writeLocal(); if (backend === "cloud") pushCloud(id);
+  mProj.hidden = true; currentId = null; openProject(id);
+  toast(note ? `הפרויקט נוצר. ${note}` : "הפרויקט נוצר.");
+});
+
+/* ---------- download backup (when the viewer allows it) ---------- */
+document.getElementById("b-save").addEventListener("click", () => {
+  document.getElementById("s-download").hidden = !dl;
+  document.getElementById("dl-note").hidden = !!dl;
+  document.getElementById("save-lead").textContent = (backend === "cloud" ? "השינויים נשמרים אוטומטית בפרויקט הזה, בחשבון שלך." : "השינויים נשמרים אוטומטית בפרויקט הזה, בדפדפן הזה בלבד.") +
+    " כדי לשמור עותק נוסף או להעביר אותו הלאה, " + (dl ? "הורידו או העתיקו גיבוי." : "העתיקו גיבוי.");
+});
+document.getElementById("s-download").addEventListener("click", () => {
+  if (!dl) return;
+  const p = projects[currentId] || {};
+  const safe = (p.name || "project").replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 60) || "project";
+  dl.save({ filename:`${safe} - גיבוי ${TODAY()}.json`, data:JSON.stringify(exportObj(), null, 2) })
+    .then(() => toast("הגיבוי נשמר."))
+    .catch(e => { if (e && e.code === "declined") return; if (e && (e.code === "unavailable" || e.code === "host_unavailable")){ dl = null; document.getElementById("s-download").hidden = true; document.getElementById("dl-note").hidden = false; }
+      toast("ההורדה לא הצליחה כאן. השתמשו ב'העתק גיבוי'."); });
+});
+
+/* ---------- tooltips & help ---------- */
+const tipEl = document.getElementById("tip"); let tipFor = null;
+function showTip(btn){
+  tipFor = btn; tipEl.textContent = btn.dataset.tip; tipEl.hidden = false; btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2; x = Math.max(12, Math.min(window.innerWidth - w - 12, x));
+  let y = r.bottom + 8; if (y + h > window.innerHeight - 8) y = r.top - h - 8;
+  tipEl.style.left = x + "px"; tipEl.style.top = Math.max(8, y) + "px";
+}
+function hideTip(){ if (tipFor) tipFor.setAttribute("aria-expanded", "false"); tipFor = null; tipEl.hidden = true; }
+document.addEventListener("mouseover", ev => { const b = ev.target.closest && ev.target.closest(".info"); if (b && b !== tipFor) showTip(b); else if (!b && tipFor && tipFor.dataset.pinned !== "1") hideTip(); });
+document.addEventListener("focusin", ev => { const b = ev.target.closest && ev.target.closest(".info"); if (b) showTip(b); });
+document.addEventListener("focusout", ev => { if (ev.target.closest && ev.target.closest(".info")) hideTip(); });
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".info");
+  if (b){ ev.preventDefault(); ev.stopPropagation(); if (tipFor === b && b.dataset.pinned === "1"){ b.dataset.pinned = ""; hideTip(); } else { document.querySelectorAll('.info[data-pinned="1"]').forEach(x => x.dataset.pinned = ""); b.dataset.pinned = "1"; showTip(b); } return; }
+  if (tipFor) { tipFor.dataset.pinned = ""; hideTip(); }
+  if (ev.target.closest("[data-help]")){ document.getElementById("m-help").hidden = false; document.querySelector("#m-help .btn.primary").focus(); }
+}, true);
+window.addEventListener("scroll", () => hideTip(), true);
+let helpSeen = false; try { helpSeen = localStorage.getItem("agent-tree-help-seen") === "1"; } catch(e){}
+
+/* ---------- boot ---------- */
+initLocal();
+renderHomeSync();
+{ const h = location.hash.slice(1); if (h && projects[h]) openProject(h); else showHome(); }
+if (!helpSeen && !Object.keys(projects).length){ document.getElementById("m-help").hidden = false; try { localStorage.setItem("agent-tree-help-seen", "1"); } catch(e){} }
+initCloud();
+
+})();
+</script>
+
+</body>
+</html>
