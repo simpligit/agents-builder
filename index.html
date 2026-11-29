@@ -308,6 +308,14 @@ details.adv .mb2{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .health.ok{color:var(--pipe);border-color:color-mix(in srgb,var(--pipe) 40%,var(--line));background:var(--pipe-soft);cursor:default}
 .health.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:var(--warn-bg);font-weight:700}
 .maphead{gap:8px 12px}
+.ready{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.84rem;background:var(--surface);color:var(--muted)}
+.ready.ok{color:var(--pipe);border-color:color-mix(in srgb,var(--pipe) 40%,var(--line));background:var(--pipe-soft);cursor:default}
+.ready.part{color:var(--fb);border-color:color-mix(in srgb,var(--fb) 40%,var(--line));background:var(--fb-soft)}
+.maphead .pills{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ready-list{border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--fb-soft) 45%,var(--surface))}
+.ready-list .rnote{margin:0;color:var(--muted);font-size:.82rem}
+.ready-list .rmiss{color:var(--muted)}
+.duprow{display:flex;flex-wrap:wrap;gap:6px}
 .health-list{border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-direction:column;gap:8px;background:color-mix(in srgb,var(--warn-bg) 45%,var(--surface))}
 .hrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;font-size:.88rem}
 .hfix{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -328,8 +336,62 @@ details.adv .mb2{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 </style>
 
 <style>[hidden]{display:none!important}</style>
+<script>
+/* Simple sign-in gate for a static site. Only a salted hash is stored here: it keeps casual visitors out, it is not real security. */
+window.AUTH = { salt:"6ed492b2ffee6d693e389188ac4c5c05", hash:"2c6d965b3ba1fd45c893eb6ac2cf25a9f531d1d826c420bba399899469e4d943", key:"agent-tree-auth-v1" };
+try { if (localStorage.getItem(AUTH.key) === AUTH.hash) document.documentElement.classList.add("authed"); } catch(e) {}
+</script>
+<style>
+html:not(.authed) body > :not(#landing){display:none!important}
+html.authed #landing{display:none!important}
+html:not(.authed) body{padding:0}
+#landing{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.lnd{width:100%;max-width:960px;display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center}
+.lnd-hero .eyebrow{display:inline-block;font-family:var(--f-display);font-weight:600;color:var(--sel);font-size:.85rem;letter-spacing:.03em}
+.lnd-hero h1{font-family:var(--f-display);font-weight:600;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.2;margin:6px 0 10px}
+.lnd-hero p{color:var(--muted);margin:0 0 14px;font-size:1rem}
+.lnd-hero ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.lnd-hero li{display:flex;gap:8px;align-items:flex-start}
+.lnd-hero li span.dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.lnd-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.lnd-card h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:1.25rem}
+.lnd-card label{font-weight:500;font-size:.9rem;display:block;margin-bottom:4px}
+.lnd-card input{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+.lnd-card input:focus{outline:2px solid var(--sel);outline-offset:1px}
+.pwrow{display:flex;gap:6px}
+.pwrow input{flex:1}
+.lnd-err{margin:0;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 10px;font-size:.88rem}
+.lnd-card .btn.primary{justify-content:center;padding:10px;font-size:1rem;font-weight:700}
+.lnd-small{margin:0;font-size:.8rem;color:var(--muted)}
+.authbar{max-width:1440px;margin:0 auto 10px;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+@media (max-width:760px){.lnd{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+<div id="landing" dir="rtl" lang="he">
+  <div class="lnd">
+    <section class="lnd-hero">
+      <span class="eyebrow">סטודיו עץ סוכנים</span>
+      <h1>בונים ומנהלים צוות סוכנים, בצורה פשוטה וברורה</h1>
+      <p>כאן מתכננים פרויקטים ועצי סוכנים: מי עושה מה, מי מעביר למי, ואיפה בודקים ומתקנים.</p>
+      <ul>
+        <li><span class="dot" style="background:var(--pipe)"></span><span>מפה ברורה של הסוכנים ושל הדרך שהמידע עובר.</span></li>
+        <li><span class="dot" style="background:var(--sel)"></span><span>כרטיס לכל סוכן, עם 5 תבניות תפקיד מוכנות.</span></li>
+        <li><span class="dot" style="background:var(--fb)"></span><span>בדיקת תקינות, גיבוי ותדריך מלא להעתקה.</span></li>
+      </ul>
+    </section>
+    <form class="lnd-card" id="lnd-form" novalidate>
+      <h2>כניסה למערכת</h2>
+      <div><label for="lnd-email">אימייל</label><input id="lnd-email" type="email" dir="ltr" autocomplete="username" inputmode="email"></div>
+      <div><label for="lnd-pw">סיסמה</label>
+        <div class="pwrow"><input id="lnd-pw" type="password" dir="ltr" autocomplete="current-password"><button type="button" class="btn sm" id="lnd-eye" aria-pressed="false">הצגה</button></div></div>
+      <p class="lnd-err" id="lnd-err" role="alert" hidden></p>
+      <button type="submit" class="btn primary">כניסה למערכת</button>
+      <p class="lnd-small">הפרויקטים נשמרים בדפדפן שבו עובדים. כדי להעביר אותם למכשיר אחר, מורידים גיבוי.</p>
+    </form>
+  </div>
+</div>
+<div class="authbar" dir="rtl" lang="he"><span>מחוברים למערכת</span><button type="button" class="btn sm" id="b-logout">התנתק</button></div>
 <div class="home" id="home" dir="rtl" lang="he" hidden>
   <header class="hhead">
     <div>
@@ -373,10 +435,11 @@ details.adv .mb2{display:flex;flex-direction:column;gap:10px;margin-top:10px}
     <section class="mapcard" aria-label="מפת הסוכנים">
       <div class="maphead">
         <h2>המפה</h2>
-        <button type="button" class="health" id="health" aria-expanded="false" aria-controls="health-list"></button>
+        <span class="pills"><button type="button" class="health" id="health" aria-expanded="false" aria-controls="health-list"></button><button type="button" class="ready" id="ready" aria-expanded="false" aria-controls="ready-list" hidden></button></span>
         <span class="hint">לחצו על בועה כדי לפתוח את הכרטיס שלה<span class="narrow"> · גללו את המפה הצידה כדי לראות את מנהל העבודה</span></span>
       </div>
       <div class="health-list" id="health-list" hidden></div>
+      <div class="ready-list" id="ready-list" hidden></div>
       <div class="mapwrap"><svg id="map" role="group" aria-label="מפת הסוכנים"></svg></div>
       <div class="legend">
         <span><svg width="44" height="12" aria-hidden="true"><line x1="40" y1="6" x2="6" y2="6" stroke="var(--pipe)" stroke-width="2"/><path d="M8,1 L1,6 L8,11z" fill="var(--pipe)"/></svg>מעביר הלאה (חד-כיווני)</span>
@@ -713,7 +776,7 @@ function rectHit(c, w, h, dx, dy, pad){
 const svg = document.getElementById("map");
 function renderMap(){
   const L = computeLayout(), P = L.pos;
-  const HEALTH = checkHealth(); renderHealth(HEALTH); const warnIds = new Set(HEALTH.map(h => h.id).filter(Boolean));
+  const HEALTH = checkHealth(); renderHealth(HEALTH); renderReady(HEALTH); const warnIds = new Set(HEALTH.map(h => h.id).filter(Boolean));
   svg.setAttribute("viewBox", `0 0 ${Math.ceil(L.width)} ${Math.ceil(L.height)}`);
   svg.style.maxWidth = Math.ceil(L.width * 1.15) + "px"; svg.style.minWidth = Math.min(640, Math.ceil(L.width)) + "px";
   svg.classList.toggle("has-sel", !!selectedId);
@@ -822,7 +885,7 @@ svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") 
 const panel = document.getElementById("panel");
 let pending = {};
 function select(id){
-  if (selectedId !== id){ lastCleared = null; lastTpl = null; tplOpen = false; tplConfirm = null; }
+  if (selectedId !== id){ lastCleared = null; lastTpl = null; tplOpen = false; tplConfirm = null; if (lastDup && lastDup.id !== id) lastDup = null; }
   selectedId = id; pending = {};
   renderMap(); renderPanel();
 }
@@ -870,7 +933,8 @@ function renderPanel(){
     <div class="phead">
       <div class="row"><span class="kind">${isOrch(a) ? "מנהל העבודה" : "כרטיס סוכן"}</span>
         <span class="actions">
-          <button type="button" class="btn sm" data-act="dup">שכפול</button>
+          <button type="button" class="btn sm" data-act="copyone" title="מעתיק ללוח את התפקיד, המשימה, התוצאה והחיבורים של הסוכן הזה בלבד">העתק סוכן זה</button>
+          <button type="button" class="btn sm" data-act="dup" title="יוצר עותק של הסוכן עם כל הטקסטים, לעריכה מהירה">שכפל סוכן</button>
           <button type="button" class="btn sm ${pending.reset ? "confirm" : ""}" data-act="reset">${pending.reset ? "בטוח? לחצו שוב" : "החזרה למקור"}</button>
           <button type="button" class="btn sm ${pending.clear ? "confirm" : ""}" data-act="clearfields" title="מנקה את הטקסטים בכרטיס. השם והחיבורים נשארים.">${pending.clear ? "לנקות? לחצו שוב" : "נקה שדות"}</button>
           <button type="button" class="btn sm ${pending.del ? "confirm" : "danger"}" data-act="del">${pending.del ? "בטוח? לחצו שוב" : "מחיקה"}</button>
@@ -879,6 +943,7 @@ function renderPanel(){
       <p class="cardsum">${esc(a.domain || "בלי נושא עדיין")} · מקבל מ: ${esc(e.inc.map(p => display(p.from)).join(", ") || "אף אחד")} · מעביר ל: ${esc(e.out.map(p => display(p.to)).join(", ") || "אף אחד")}</p>
       <span class="qmeter" id="q-meter"></span>
     </div>
+    ${lastDup && lastDup.id === a.id && agentById(lastDup.src) ? `<div class="clearedbar"><span>זה עותק של ${esc(display(lastDup.src))}. הטקסטים הועתקו, החיבורים לא.</span><span class="duprow">${lastDup.linked ? "" : `<button type="button" class="linkbtn" data-act="dup-link">חיבור כמו המקור</button>`}<button type="button" class="linkbtn" data-act="go" data-id="${esc(lastDup.src)}">חזרה למקור</button></span></div>` : ""}
     ${lastCleared && lastCleared.id === a.id ? `<div class="clearedbar"><span>השדות נוקו. השם והחיבורים נשארו.</span><button type="button" class="linkbtn" data-act="undo-clear">החזרת הטקסט</button></div>` : ""}
     <form class="pbody" id="card" autocomplete="off" onsubmit="return false">
       ${isOrch(a) ? "" : tplBlock(a)}
@@ -1027,7 +1092,7 @@ function renderQuality(a){
   const m = document.getElementById("q-meter");
   if (m){ m.className = "qmeter " + (ok === n ? "ok" : "improve"); m.textContent = ok === n ? "✓ האפיון נראה טוב" : `האפיון: ${ok} מתוך ${n} שדות תקינים`; }
 }
-let lastCleared = null;
+let lastCleared = null, lastDup = null;
 function tplBlock(a){
   const tpl = lastTpl && lastTpl.id === a.id ? AGENT_TEMPLATES.find(t => t.id === lastTpl.tpl) : null;
   let h = `<div class="tplbar"><button type="button" class="btn sm tplbtn" data-act="tpl-open" aria-expanded="${tplOpen}">מלא מתבנית תפקיד ${tplOpen ? "▴" : "▾"}</button><button type="button" class="info" data-tip="ממלא את השם, המשימה והתוצאה לפי תפקיד נפוץ, כדי שלא תתחילו משדות ריקים. אחרי המילוי אפשר לערוך הכול." aria-label="הסבר: ממלא את השם, המשימה והתוצאה לפי תפקיד נפוץ, כדי שלא תתחילו משדות ריקים. אחרי המילוי אפשר לערוך הכול.">i</button></div>`;
@@ -1130,10 +1195,28 @@ panel.addEventListener("click", ev => {
   if (act === "clear-fb"){ const ids = edgesFor(a.id).fb.map(p => p.id); state.paths = state.paths.filter(p => !ids.includes(p.id)); logEntry(`הוסרו חיבורי התיקון של ${display(a.id)}`); commit(); return; }
   if (act === "dup"){
     const c = clone(a); c.id = "a" + rnd(); c.kind = "agent";
-    c.name = /^Agent_\d+/.test(a.name) ? a.name.replace(/^Agent_\d+/, "Agent_" + nextAgentNum()) : a.name + "_Copy";
+    c.name = copyName(a.name || display(a.id));
     if (c.track) c.track = firstFreeTrack();
-    state.agents.push(c); logEntry(`שוכפל ${display(a.id)} ל-${c.name}`); selectedId = c.id; commit(); toast("הכרטיס שוכפל בלי חיבורים. הוסיפו לו חיבורים בכרטיס."); return;
+    const at = state.agents.indexOf(a); state.agents.splice(at + 1, 0, c);
+    logEntry(`שוכפל ${display(a.id)} ל-${c.name}`);
+    lastCleared = null; lastTpl = null; tplOpen = false; tplConfirm = null; pending = {};
+    lastDup = { id:c.id, src:a.id, linked:false }; selectedId = c.id; commit();
+    const f = document.getElementById("f-name"); if (f){ f.focus(); f.select(); }
+    toast("הסוכן שוכפל. אפשר לשנות לו שם ולערוך."); return;
   }
+  if (act === "dup-link"){
+    if (!lastDup || lastDup.id !== a.id) return;
+    const src = lastDup.src; let n = 0;
+    state.paths.filter(p => p.type === "pipeline" && (p.from === src || p.to === src)).forEach(p => {
+      const from = p.from === src ? a.id : p.from, to = p.to === src ? a.id : p.to;
+      if (from === to || state.paths.some(q => q.type === "pipeline" && q.from === from && q.to === to)) return;
+      state.paths.push({ id:nextPathId(state.paths, "pipeline"), from, to, type:"pipeline", format:p.format || "" }); n++;
+    });
+    a.comm.pipeline = a.comm.pipeline || n > 0; lastDup.linked = true;
+    logEntry(`${display(a.id)} חובר כמו ${display(src)}`); commit();
+    toast(n ? "העותק חובר לאותם סוכנים כמו המקור." : "למקור אין חיבורים להעתיק."); return;
+  }
+  if (act === "copyone"){ copyText(agentBrief(a), "הסוכן הועתק. אפשר להדביק אותו בשיחה או במסמך."); return; }
   if (act === "reset"){
     if (!pending.reset){ pending = { reset:true }; renderPanel(); armTimeout(); return; }
     const base = [DEFAULT_STATE, LIGHT_STATE].map(t => t.agents.find(x => x.id === a.id)).find(Boolean);
@@ -1152,6 +1235,13 @@ panel.addEventListener("click", ev => {
 });
 let pendTimer = null;
 function armTimeout(){ clearTimeout(pendTimer); pendTimer = setTimeout(() => { if (pending.reset || pending.del || pending.clear){ pending = {}; renderPanel(); } }, 4000); }
+function copyName(base){
+  const root = String(base).replace(/\s*\(עותק(?: \d+)?\)$/, "").trim() || "סוכן";
+  const taken = new Set(state.agents.map(x => x.name));
+  let nm = `${root} (עותק)`, i = 2;
+  while (taken.has(nm)) nm = `${root} (עותק ${i++})`;
+  return nm;
+}
 function firstFreeTrack(){
   const used = new Set(state.agents.map(a => a.track).filter(Boolean));
   for (let i = 0; i < state.settings.parallelTracks; i++){ const t = String.fromCharCode(65 + i); if (!used.has(t)) return t; }
@@ -1202,7 +1292,7 @@ function renderHealth(H){
     return `<div class="hrow"><span>${esc(h.text)}</span><span class="hfix">${fix}</span></div>`;
   }).join("");
 }
-document.getElementById("health").addEventListener("click", () => { healthOpen = !healthOpen; renderHealth(checkHealth()); });
+document.getElementById("health").addEventListener("click", () => { healthOpen = !healthOpen; if (healthOpen && readyOpen){ readyOpen = false; } const H = checkHealth(); renderHealth(H); renderReady(H); });
 document.getElementById("health-list").addEventListener("change", ev => {
   const el = ev.target; if (!el.dataset.fix || !el.value) return;
   const v = el.value, k = el.dataset.fix;
@@ -1220,6 +1310,38 @@ document.getElementById("health-list").addEventListener("click", ev => {
   const b = ev.target.closest("button[data-fix]"); if (!b) return;
   if (b.dataset.fix === "clear"){ state.paths = state.paths.filter(p => p.id !== b.dataset.pid); logEntry("נוקה חיבור שבור"); commit(); toast("החיבור השבור נוקה."); }
   else if (b.dataset.fix === "open") select(b.dataset.id);
+});
+
+/* ---------- readiness (quiet summary) ---------- */
+const CONN_KINDS = new Set(["no-in", "no-out", "unreached", "orch"]);
+function readyIssues(a, H){
+  const out = CARD_FIELDS.filter(f => f.check && !f.check(String(a[f.key] || ""), a).ok).map(f => f.label);
+  if (H.some(h => h.id === a.id && CONN_KINDS.has(h.kind))) out.push("חיבורים");
+  return out;
+}
+let readyOpen = false;
+function renderReady(H){
+  const btn = document.getElementById("ready"), list = document.getElementById("ready-list");
+  if (!btn) return;
+  if (!state.agents.length){ btn.hidden = true; list.hidden = true; return; }
+  btn.hidden = false;
+  const rows = state.agents.map(a => ({ a, miss:readyIssues(a, H) }));
+  const todo = rows.filter(r => r.miss.length), n = rows.length, ok = n - todo.length;
+  const other = H.filter(h => !CONN_KINDS.has(h.kind)).length;
+  if (!todo.length && !other){ btn.className = "ready ok"; btn.textContent = "✓ מוכן לתדריך"; btn.disabled = true; btn.setAttribute("aria-expanded", "false"); readyOpen = false; list.hidden = true; return; }
+  btn.disabled = false; btn.className = "ready part";
+  btn.textContent = `מוכנות לעבודה: ${ok} מתוך ${n} סוכנים מוכנים ${readyOpen ? "▴" : "▾"}`;
+  btn.setAttribute("aria-expanded", String(readyOpen)); list.hidden = !readyOpen;
+  if (!readyOpen) return;
+  list.innerHTML = `<p class="rnote">סוכן מוכן כשהשם, הנושא, המשימה והתוצאה תקינים, והוא מחובר לזרימה.</p>` +
+    todo.map(r => `<div class="hrow"><span><b>${esc(display(r.a.id))}</b> <span class="rmiss">· להשלים: ${esc(r.miss.join(", "))}</span></span><span class="hfix"><button type="button" class="linkbtn" data-ready-open="${esc(r.a.id)}">פתיחת הכרטיס</button></span></div>`).join("") +
+    (other ? `<div class="hrow"><span>ועוד ${other === 1 ? "דבר אחד" : other + " דברים"} בחיבורים של הכניסה או התוצאה.</span><span class="hfix"><button type="button" class="linkbtn" data-ready-health>לבדיקת החיבורים</button></span></div>` : "");
+}
+document.getElementById("ready").addEventListener("click", () => { readyOpen = !readyOpen; if (readyOpen && healthOpen){ healthOpen = false; renderHealth(checkHealth()); } renderReady(checkHealth()); });
+document.getElementById("ready-list").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.readyOpen){ select(b.dataset.readyOpen); const p = document.getElementById("panel"); if (p && p.scrollIntoView && window.innerWidth < 900) p.scrollIntoView({ behavior:"smooth", block:"start" }); }
+  else if (b.hasAttribute("data-ready-health")){ readyOpen = false; healthOpen = true; renderMap(); }
 });
 
 /* ---------- header ---------- */
@@ -1269,9 +1391,17 @@ function brief(){
   L.push(["כניסה", ...F.rows.map(r => r.length > 1 ? "[במקביל: " + r.map(display).join(" + ") + "]" : display(r[0])), "תוצאה"].join(" ← "));
   if (orch.length) L.push(`${orch.map(a => display(a.id)).join(", ")} מפקח על כל התהליך ומכריע כשסבב תיקון נתקע.`);
   L.push("", "כרטיסי הסוכנים:");
-  const card = (a, head) => {
+  const card = (a, head) => { L.push("", head); agentLines(a).forEach(x => L.push(x)); };
+  orch.forEach(a => card(a, `■ מנהל העבודה · ${a.name || "ללא שם"}`));
+  F.rows.forEach((r, i) => r.forEach(id => card(agentById(id), `■ שלב ${i + 1}${r.length > 1 ? " (במקביל)" : ""} · ${display(id)}`)));
+  F.loose.forEach(id => card(agentById(id), `■ לא מחובר לזרימה · ${display(id)}`));
+  const H = checkHealth();
+  if (H.length){ L.push("", "דברים שעוד צריך לסדר בחיבורים:"); H.forEach(h => L.push("  - " + h.text)); }
+  return L.join("\n");
+}
+function agentLines(a){
+  const L = [];
     const e = edgesFor(a.id);
-    L.push("", head);
     if (a.domain) L.push(`  נושא: ${a.domain}`);
     L.push(`  מה הסוכן עושה: ${a.role || "(עוד לא נכתב)"}`);
     if (!isOrch(a) || e.inc.length) L.push(`  מקבל מידע מ: ${e.inc.map(p => display(p.from)).join(", ") || "אף אחד"}`);
@@ -1283,12 +1413,17 @@ function brief(){
     if (a.comm.parallel && a.track) L.push(`  עובד במקביל: מסלול ${heTrack(a.track)}`);
     if (a.constraints) L.push(`  מה הסוכן לא עושה: ${a.constraints}`);
     if (a.done) L.push(`  מתי הסוכן סיים: ${a.done}`);
-  };
-  orch.forEach(a => card(a, `■ מנהל העבודה · ${a.name || "ללא שם"}`));
-  F.rows.forEach((r, i) => r.forEach(id => card(agentById(id), `■ שלב ${i + 1}${r.length > 1 ? " (במקביל)" : ""} · ${display(id)}`)));
-  F.loose.forEach(id => card(agentById(id), `■ לא מחובר לזרימה · ${display(id)}`));
-  const H = checkHealth();
-  if (H.length){ L.push("", "דברים שעוד צריך לסדר בחיבורים:"); H.forEach(h => L.push("  - " + h.text)); }
+  return L;
+}
+function agentBrief(a){
+  const cp = projects[currentId] || {};
+  const F = flowRows(); let where = "";
+  F.rows.forEach((r, i) => { if (r.includes(a.id)) where = `שלב ${i + 1}${r.length > 1 ? " (במקביל)" : ""}`; });
+  if (isOrch(a)) where = "מנהל העבודה"; else if (!where) where = "לא מחובר לזרימה";
+  const L = [`כרטיס סוכן: ${display(a.id)}${isOrch(a) && a.name ? " · " + a.name : ""}`, `פרויקט: ${cp.name || "ללא שם"} · מקום בעץ: ${where}`, `אופן העבודה: ${modesText(a)}`, ""];
+  agentLines(a).forEach(x => L.push(x.replace(/^  /, "")));
+  const issues = readyIssues(a, checkHealth());
+  if (issues.length) L.push("", `עוד כדאי להשלים: ${issues.join(", ")}`);
   return L.join("\n");
 }
 const summary = brief;
@@ -1320,7 +1455,7 @@ document.getElementById("b-save").addEventListener("click", () => {
 document.getElementById("t-json").addEventListener("click", () => { advMode = "json"; fillAdv(); });
 document.getElementById("t-md").addEventListener("click", () => { advMode = "md"; fillAdv(); });
 function copyText(text, okMsg){
-  const fb = () => { const box = document.getElementById("fallbox"), ta = document.getElementById("fall"); ta.value = text; box.hidden = false; ta.focus(); ta.select(); };
+  const fb = () => { const box = document.getElementById("fallbox"), ta = document.getElementById("fall"); ta.value = text; mSave.hidden = false; box.hidden = false; ta.focus(); ta.select(); };
   document.getElementById("fallbox").hidden = true;
   try { navigator.clipboard.writeText(text).then(() => toast(okMsg), fb); } catch(e){ fb(); }
 }
@@ -1690,5 +1825,38 @@ initCloud();
 })();
 </script>
 
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const form = $("lnd-form"), err = $("lnd-err"), pw = $("lnd-pw"), eye = $("lnd-eye");
+  const show = m => { err.textContent = m; err.hidden = false; };
+  async function sha(t){
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+  eye.addEventListener("click", () => {
+    const on = pw.type === "password"; pw.type = on ? "text" : "password";
+    eye.textContent = on ? "הסתרה" : "הצגה"; eye.setAttribute("aria-pressed", String(on));
+  });
+  form.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const email = $("lnd-email").value.trim().toLowerCase(), pass = pw.value;
+    if (!email || !pass){ show("נא למלא אימייל וסיסמה."); return; }
+    let h = "";
+    try { h = await sha(AUTH.salt + "|" + email + "|" + pass); }
+    catch(e){ show("הדפדפן לא מצליח לבדוק את הסיסמה. נסו לפתוח את האתר בכתובת https."); return; }
+    if (h !== AUTH.hash){ show("האימייל או הסיסמה לא נכונים. נסו שוב."); pw.select(); return; }
+    try { localStorage.setItem(AUTH.key, AUTH.hash); } catch(e){}
+    err.hidden = true; pw.value = ""; pw.type = "password"; eye.textContent = "הצגה";
+    document.documentElement.classList.add("authed"); window.scrollTo(0, 0);
+  });
+  $("b-logout").addEventListener("click", () => {
+    try { localStorage.removeItem(AUTH.key); } catch(e){}   // projects are kept; only the sign-in is removed
+    document.documentElement.classList.remove("authed");
+    $("lnd-email").value = ""; err.hidden = true; window.scrollTo(0, 0);
+  });
+  ["lnd-email", "lnd-pw"].forEach(id => $(id).addEventListener("input", () => { err.hidden = true; }));
+})();
+</script>
 </body>
 </html>
